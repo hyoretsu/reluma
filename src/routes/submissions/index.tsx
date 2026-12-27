@@ -31,7 +31,7 @@ const Submissions = () => {
 					<p className="mb-4 text-sm">{t("aufklarung.submissions.conditionsText")}</p>
 					<ol className="list-decimal pl-6 space-y-3 text-sm">
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>
 								A contribuição é: <strong>original e inédita</strong> e{" "}
 								<strong>não está sendo simultaneamente submetida para avaliação e publicação a outra
@@ -40,15 +40,15 @@ const Submissions = () => {
 							</span>
 						</li>
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>O arquivo da submissão está em formato Microsoft Word, LibreOffice ou RTF.</span>
 						</li>
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>URLs para as referências foram informadas quando possível.</span>
 						</li>
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>
 								O arquivo de texto:
 								<ul className="list-disc pl-4 mt-1 space-y-1">
@@ -69,14 +69,14 @@ const Submissions = () => {
 							</span>
 						</li>
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>
 								O texto segue os padrões de estilo e requisitos bibliográficos descritos em{" "}
 								<CustomLink href="#diretrizes">Diretrizes para Autores</CustomLink>.
 							</span>
 						</li>
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>
 								Em caso de submissão a uma seção com avaliação pelos pares, (ex.: Seção{" "}
 								<em>Artigos</em>) as instruções disponíveis em{" "}
@@ -87,7 +87,7 @@ const Submissions = () => {
 							</span>
 						</li>
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>
 								A submissão inclui todos os dados pessoais do Formulário de Cadastro no site da Revista,
 								tal como:
@@ -102,7 +102,7 @@ const Submissions = () => {
 							</span>
 						</li>
 						<li className="flex gap-3">
-							<FaCheck className="mt-0.5 text-[#f70] shrink-0" />
+							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>
 								O autor oferece:
 								<ul className="list-disc pl-4 mt-1 space-y-1">

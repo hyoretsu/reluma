@@ -90,7 +90,7 @@ const Issue = () => {
 				v. 7 n. Especial (2020): Dossiê Sartre
 			</span>
 
-			<div className="flex flex-col items-center px-2 md:px-8 border-b border-[#ddd] mb-6">
+			<div className="flex flex-col items-center px-2 md:px-8 border-b border-brand-border mb-6">
 				<img src="/images/tmp/cover-19.png" alt="Capa da edição" className="max-h-[85vh] max-w-full" />
 				<span className="mb-4">Dossiê Sartre</span>
 				<span>
@@ -98,39 +98,39 @@ const Issue = () => {
 				</span>
 			</div>
 
-			<strong className="block text-[1.4em] font-semibold [font-variant:small-caps] text-[#0007] my-4 md:my-4 ml-4 md:ml-8">
+			<strong className="block text-[1.4em] font-semibold [font-variant:small-caps] text-brand-foreground my-4 md:my-4 ml-4 md:ml-8">
 				Editorial
 			</strong>
-			<section className="border-b border-[#ddd] px-2 md:px-8 pb-3 md:pb-6 mb-4 first-of:border-b-0">
+			<section className="border-b border-brand-border px-2 md:px-8 pb-3 md:pb-6 mb-4 first-of:border-b-0">
 				<p className="text-[1.4em] font-semibold [font-variant:small-caps]">
-					<CustomLink href="/issues/19/articles/1" className="text-[#f70] hover:text-[#479]">
+					<CustomLink href="/issues/19/articles/1" className="text-brand-accent hover:text-brand-secondary">
 						Apresentação
 					</CustomLink>
 				</p>
 				<div className="flex justify-between text-sm mt-1 mb-6">
 					<p>{articles[0].author}</p>
-					<span className="text-[#0007]">{articles[0].pages}</span>
+					<span className="text-brand-foreground">{articles[0].pages}</span>
 				</div>
-				<button type="button" className="text-white bg-[#479] px-4 py-2 md:px-4 md:py-4 rounded-md mr-auto md:mr-auto hover:bg-[#f70] mb-2 md:mb-0 md:ml-auto">
+				<button type="button" className="text-white bg-brand-secondary px-4 py-2 md:px-4 md:py-4 rounded-md mr-auto md:mr-auto hover:bg-brand-accent mb-2 md:mb-0 md:ml-auto">
 					<FaRegFilePdf className="mr-1" /> PDF
 				</button>
 			</section>
 
-			<strong className="block text-[1.4em] font-semibold [font-variant:small-caps] text-[#0007] my-4 md:my-4 ml-4 md:ml-8">
+			<strong className="block text-[1.4em] font-semibold [font-variant:small-caps] text-brand-foreground my-4 md:my-4 ml-4 md:ml-8">
 				Artigos
 			</strong>
 			{articles.slice(1).map((article, idx) => (
-				<section key={idx} className="border-b border-[#ddd] px-2 md:px-8 pb-3 md:pb-6 mb-4">
+				<section key={idx} className="border-b border-brand-border px-2 md:px-8 pb-3 md:pb-6 mb-4">
 					<p className="text-[1.4em] font-semibold [font-variant:small-caps]">
-						<CustomLink href={article.href} className="text-[#f70] hover:text-[#479]">
+						<CustomLink href={article.href} className="text-brand-accent hover:text-brand-secondary">
 							{article.title}
 						</CustomLink>
 					</p>
 					<div className="flex justify-between text-sm mt-1 mb-6">
 						<p>{article.author}</p>
-						<span className="text-[#0007]">{article.pages}</span>
+						<span className="text-brand-foreground">{article.pages}</span>
 					</div>
-					<button type="button" className="text-white bg-[#479] px-4 py-2 md:px-4 md:py-4 rounded-md mr-auto md:mr-auto hover:bg-[#f70] mb-2 md:mb-0 md:ml-auto">
+					<button type="button" className="text-white bg-brand-secondary px-4 py-2 md:px-4 md:py-4 rounded-md mr-auto md:mr-auto hover:bg-brand-accent mb-2 md:mb-0 md:ml-auto">
 						<FaRegFilePdf className="mr-1" /> PDF
 					</button>
 				</section>

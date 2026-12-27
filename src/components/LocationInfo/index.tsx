@@ -20,7 +20,7 @@ const LocationInfo = ({ children }: Props) => {
 					<span className="mx-1"> / </span>
 				</span>
 			)}
-			<span className="text-[#f70]">{children}</span>
+			<span className="text-brand-accent">{children}</span>
 		</div>
 	);
 };

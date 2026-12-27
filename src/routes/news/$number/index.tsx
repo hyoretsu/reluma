@@ -141,7 +141,7 @@ const News = () => {
 			<LocationInfo>{`v. 7 n. Especial (2020): Dossiê Sartre`}</LocationInfo>
 			<section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6">
 				<h2 className="text-[1.4em] font-bold mb-2">{item.title}</h2>
-				<div className="flex items-center gap-2 text-[#ddd] mb-4">
+				<div className="flex items-center gap-2 text-brand-muted-foreground mb-4">
 					<FaCalendarAlt size={16} />
 					<span>{item.date}</span>
 				</div>

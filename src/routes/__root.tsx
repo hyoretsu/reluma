@@ -8,7 +8,7 @@ function RootComponent() {
 		<div className="bg-background text-foreground min-h-screen">
 			<Header />
 			<main className="flex flex-col lg:flex-row gap-6">
-				<section className="flex-1 min-w-0 bg-white border-[#479] border rounded-[35px] p-6 md:p-8">
+				<section className="flex-1 min-w-0 bg-background border-brand-secondary border rounded-[35px] p-6 md:p-8">
 					<Outlet />
 				</section>
 				<aside className="w-full lg:w-64 shrink-0">

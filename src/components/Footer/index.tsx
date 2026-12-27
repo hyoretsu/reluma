@@ -47,7 +47,7 @@ const Icons: FooterIcon[] = [
 
 const Footer = () => {
 	return (
-		<footer className="flex flex-col items-center bg-[#ddd] text-sm px-4 md:px-8">
+		<footer className="flex flex-col items-center bg-brand-border text-sm px-4 md:px-8">
 			<strong className="my-2">{Icons.length} registros e indexações desta revista</strong>
 			<div className="flex flex-wrap justify-center max-w-[83%]">
 				{Icons.map(site => (

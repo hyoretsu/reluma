@@ -29,14 +29,14 @@ const Contact = () => {
 				<div className="mb-4 text-sm">
 					<p>+55 (83) 9.3216-7205</p>
 				</div>
-				<CustomLink href="mailto:revistaaufklarung@hotmail.com" className="text-[#f70] hover:text-[#479]">
+				<CustomLink href="mailto:revistaaufklarung@hotmail.com" className="text-brand-accent hover:text-brand-secondary">
 					revistaaufklarung@hotmail.com
 				</CustomLink>
 				<h4 className="text-lg font-semibold mt-6">Contato para Suporte Técnico</h4>
 				<div className="mb-2 text-sm">
 					<p>Aran Leite de Gusmão</p>
 				</div>
-				<CustomLink href="mailto:hyoretsu@gmail.com" className="text-[#f70] hover:text-[#479]">
+				<CustomLink href="mailto:hyoretsu@gmail.com" className="text-brand-accent hover:text-brand-secondary">
 					hyoretsu@gmail.com
 				</CustomLink>
 			</section>

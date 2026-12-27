@@ -74,7 +74,7 @@ const EditorialTeam = () => {
 						{group.people.map(person => (
 							<p key={person.name + person.email} className="mb-2 text-sm">
 								{person.email ? (
-									<CustomLink href={`mailto:${person.email}`} className="text-[#f70] hover:text-[#479]">
+									<CustomLink href={`mailto:${person.email}`} className="text-brand-accent hover:text-brand-secondary">
 										{person.name}
 									</CustomLink>
 								) : (

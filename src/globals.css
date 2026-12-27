@@ -27,6 +27,30 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
+	--color-brand-primary: var(--brand-primary);
+	--color-brand-primary-foreground: var(--brand-primary-foreground);
+	--color-brand-secondary: var(--brand-secondary);
+	--color-brand-secondary-foreground: var(--brand-secondary-foreground);
+	--color-brand-accent: var(--brand-accent);
+	--color-brand-accent-foreground: var(--brand-accent-foreground);
+	--color-brand-border: var(--brand-border);
+	--color-brand-background: var(--brand-background);
+	--color-brand-foreground: var(--brand-foreground);
+	--color-brand-card: var(--brand-card);
+	--color-brand-card-foreground: var(--brand-card-foreground);
+	--color-brand-muted: var(--brand-muted);
+	--color-brand-muted-foreground: var(--brand-muted-foreground);
+	--color-brand-popover: var(--brand-popover);
+	--color-brand-popover-foreground: var(--brand-popover-foreground);
+	--color-brand-ring: var(--brand-ring);
+	--color-brand-success: var(--brand-success);
+	--color-brand-success-foreground: var(--brand-success-foreground);
+	--color-brand-destructive: var(--brand-destructive);
+	--color-brand-destructive-foreground: var(--brand-destructive-foreground);
+	--color-brand-warning: var(--brand-warning);
+	--color-brand-warning-foreground: var(--brand-warning-foreground);
+	--color-brand-surface-sunken: var(--brand-surface-sunken);
+	--color-brand-input: var(--brand-input);
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
@@ -54,6 +78,32 @@
 		--border: oklch(0.929 0.013 255.508);
 		--input: oklch(0.929 0.013 255.508);
 		--ring: oklch(0.681 0.162 155.934);
+
+		/* Marca Aufklärung (fonte única: branding/aufklarung.palette.json) */
+		--brand-primary: oklch(0.681 0.162 155.934);
+		--brand-primary-foreground: oklch(0.129 0.042 264.695);
+		--brand-secondary: #479;
+		--brand-secondary-foreground: #fff;
+		--brand-accent: #f70;
+		--brand-accent-foreground: #fff;
+		--brand-border: #ddd;
+		--brand-background: #fff;
+		--brand-foreground: #0007;
+		--brand-card: #fff;
+		--brand-card-foreground: #0007;
+		--brand-muted: #f5f5f5;
+		--brand-muted-foreground: #555;
+		--brand-popover: #fff;
+		--brand-popover-foreground: #0007;
+		--brand-ring: #f70;
+		--brand-success: #1cb85a;
+		--brand-success-foreground: #fff;
+		--brand-destructive: #c71552;
+		--brand-destructive-foreground: #fff;
+		--brand-warning: #f5ba00;
+		--brand-warning-foreground: #000;
+		--brand-surface-sunken: #eee;
+		--brand-input: #ddd;
 	}
 
 	.dark {
@@ -75,6 +125,34 @@
 		--border: oklch(1 0 0 / 10%);
 		--input: oklch(1 0 0 / 15%);
 		--ring: oklch(0.765 0.177 163.223);
+	}
+
+	/* Marca Aufklärung - variante escura */
+	.dark {
+		--brand-primary: #f70;
+		--brand-primary-foreground: #000;
+		--brand-secondary: #479;
+		--brand-secondary-foreground: #fff;
+		--brand-accent: #f70;
+		--brand-accent-foreground: #000;
+		--brand-border: #444;
+		--brand-background: #121212;
+		--brand-foreground: #f5f5f5;
+		--brand-card: #1a1a1a;
+		--brand-card-foreground: #f5f5f5;
+		--brand-muted: #222;
+		--brand-muted-foreground: #aaa;
+		--brand-popover: #1a1a1a;
+		--brand-popover-foreground: #f5f5f5;
+		--brand-ring: #f70;
+		--brand-success: #25d366;
+		--brand-success-foreground: #000;
+		--brand-destructive: #ff6b57;
+		--brand-destructive-foreground: #000;
+		--brand-warning: #ffb800;
+		--brand-warning-foreground: #000;
+		--brand-surface-sunken: #2a2a2a;
+		--brand-input: #333;
 	}
 
 	* {

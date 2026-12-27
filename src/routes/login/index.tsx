@@ -85,7 +85,7 @@ const Login = () => {
 						/>
 					</div>
 					{error && <p className="text-sm text-[#d32f2f]">{error}</p>}
-					<CustomLink href="/forgot_password" className="text-[#f70] text-sm hover:text-[#479]">
+					<CustomLink href="/forgot_password" className="text-brand-accent text-sm hover:text-brand-secondary">
 						Esqueceu a senha?
 					</CustomLink>
 					<Button type="submit" disabled={pending}>
@@ -94,7 +94,7 @@ const Login = () => {
 				</form>
 				<p className="mt-4 text-sm">
 					Não é um usuário?{" "}
-					<CustomLink href="/register" className="text-[#f70] font-bold hover:text-[#479]">
+					<CustomLink href="/register" className="text-brand-accent font-bold hover:text-brand-secondary">
 						Registre-se no site
 					</CustomLink>
 				</p>

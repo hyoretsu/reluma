@@ -174,7 +174,7 @@ const Register = () => {
 							/>
 							<label htmlFor="privacy_agreement" className="text-sm leading-relaxed">
 								{t("aufklarung.register.privacyAgreement")}{" "}
-								<CustomLink href="/privacy" className="text-[#f70] hover:text-[#479]">
+								<CustomLink href="/privacy" className="text-brand-accent hover:text-brand-secondary">
 									declaração de privacidade
 								</CustomLink>
 							</label>

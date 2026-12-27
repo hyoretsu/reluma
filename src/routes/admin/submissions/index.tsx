@@ -9,17 +9,17 @@ const Submissions = () => {
 
 	return (
 		<section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6">
-			<div className="mb-6 flex items-center gap-4 rounded-lg border border-[#ddd] p-4">
+			<div className="mb-6 flex items-center gap-4 rounded-lg border border-brand-border p-4">
 				<span className="font-semibold">Fila</span>
 				<Button
 					onClick={() => setFilter(old => !old)}
-					className={filterOnQueue ? "bg-[#479] text-white" : "bg-[#ddd] text-black"}
+					className={filterOnQueue ? "bg-brand-secondary text-white" : "bg-brand-border text-brand-foreground"}
 				>
 					Fila
 				</Button>
 				<Button
 					onClick={() => setFilter(old => !old)}
-					className={!filterOnQueue ? "bg-[#479] text-white" : "bg-[#ddd] text-black"}
+					className={!filterOnQueue ? "bg-brand-secondary text-white" : "bg-brand-border text-brand-foreground"}
 				>
 					Aprovado
 				</Button>
@@ -38,12 +38,12 @@ const Submissions = () => {
 						status: "Na Fila",
 					},
 				].map(sub => (
-					<div key={sub.title} className="border border-[#ddd] p-4 rounded-lg flex justify-between items-start">
+					<div key={sub.title} className="border border-brand-border p-4 rounded-lg flex justify-between items-start">
 						<div>
 							<strong className="block">{sub.author}</strong>
-							<p className="text-sm text-[#0007]">{sub.title}</p>
+							<p className="text-sm text-brand-foreground">{sub.title}</p>
 						</div>
-						<span className="font-bold text-[#f70]">{sub.status}</span>
+						<span className="font-bold text-brand-accent">{sub.status}</span>
 					</div>
 				))}
 			</div>
