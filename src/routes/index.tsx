@@ -14,7 +14,7 @@ const Homepage = () => {
 			<div className="flex flex-col md:flex-row gap-6 border-l-[1px] border-brand-border md:border-l-0 md:border-t-0 md:border-brand-border">
 				<article className="flex-1 border-b-[1px] border-brand-border md:border-b-0 pb-4 md:pb-0">
 					<h3 className="text-[1.4em] font-semibold [font-variant:small-caps] text-brand-accent mb-2">
-						<CustomLink href="/welcome">Bem-vindo!</CustomLink>
+						<CustomLink href="/welcome">{t("aufklarung.homepage.welcome")}</CustomLink>
 					</h3>
 					<div className="flex items-center gap-2 text-brand-muted-foreground mb-2">
 						<FaCalendarAlt size={16} />

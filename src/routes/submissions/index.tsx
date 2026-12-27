@@ -16,11 +16,11 @@ const Submissions = () => {
 				<div className="mb-6">
 					<p className="text-sm">
 						<CustomLink href="https://periodicos.ufpb.br/ojs2/index.php/arf/submission/wizard" target="_blank" rel="noopener noreferrer">
-							Fazer nova submissão
+							{t("aufklarung.submissions.newSubmission")}
 						</CustomLink>{" "}
 						ou{" "}
 						<CustomLink href="https://periodicos.ufpb.br/ojs2/index.php/arf/submissions" target="_blank" rel="noopener noreferrer">
-							ver suas submissões pendentes
+							{t("aufklarung.submissions.pendingSubmissions")}
 						</CustomLink>
 						.
 					</p>
@@ -72,7 +72,7 @@ const Submissions = () => {
 							<FaCheck className="mt-0.5 text-brand-accent shrink-0" />
 							<span>
 								O texto segue os padrões de estilo e requisitos bibliográficos descritos em{" "}
-								<CustomLink href="#diretrizes">Diretrizes para Autores</CustomLink>.
+								<CustomLink href="#diretrizes">{t("aufklarung.submissions.guidelines")}</CustomLink>.
 							</span>
 						</li>
 						<li className="flex gap-3">
@@ -81,7 +81,7 @@ const Submissions = () => {
 								Em caso de submissão a uma seção com avaliação pelos pares, (ex.: Seção{" "}
 								<em>Artigos</em>) as instruções disponíveis em{" "}
 								<CustomLink href="/submissions/blind_review">
-									Assegurando a Avaliação pelos Pares Cega
+									{t("aufklarung.submissions.blindReview")}
 								</CustomLink>{" "}
 								foram seguidas.
 							</span>
@@ -327,7 +327,7 @@ const Submissions = () => {
 								interdisciplinares, ou ainda versarem sobre uma livre revisão do estado da arte de temas
 								considerados relevantes a partir das áreas de pesquisa dos autores, em particular. Todas
 								as submissões devem seguir o padrão descrito nas{" "}
-								<CustomLink href="#diretrizes">diretrizes para autores</CustomLink>.
+								<CustomLink href="#diretrizes">{t("aufklarung.submissions.guidelines")}</CustomLink>.
 							</p>
 						</li>
 						<li>
@@ -344,7 +344,7 @@ const Submissions = () => {
 								Apresentação: As entrevistas devem conter um resumo em português e inglês,
 								palavras-chave e keywords, além de uma apresentação do auto/tema da entrevista. O texto
 								deverá conter a mesma formatação para artigos, descrita nas{" "}
-								<CustomLink href="#diretrizes">diretrizes para autores</CustomLink>.
+								<CustomLink href="#diretrizes">{t("aufklarung.submissions.guidelines")}</CustomLink>.
 							</p>
 						</li>
 						<li>
@@ -362,7 +362,7 @@ const Submissions = () => {
 							<p className="mt-1 text-sm">
 								Apresentação: É necessário um resumo/comentário breve (de até 100 palavras e 3
 								palavras-chaves) e suas traduções para o inglês. Deve seguir também a mesma formatação
-								para artigos, descritos nas <CustomLink href="#diretrizes">diretrizes para autores</CustomLink>.
+								para artigos, descritos nas <CustomLink href="#diretrizes">{t("aufklarung.submissions.guidelines")}</CustomLink>.
 							</p>
 						</li>
 						<li>

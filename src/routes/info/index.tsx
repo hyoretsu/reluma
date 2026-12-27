@@ -14,7 +14,7 @@ const Info = () => {
 				<h3 className="text-lg font-semibold">Para Leitores</h3>
 				<p className="mb-2 text-sm">
 					Convidamos os leitores a se cadastrarem no serviço de notificação de publicação da revista.
-					Clique em <CustomLink href="/login">Cadastro</CustomLink> no menu superior da página. O cadastro
+					Clique em <CustomLink href="/login">{t("aufklarung.register.title")}</CustomLink> no menu superior da página. O cadastro
 					permitirá ao leitor receber o sumário via e-mail a cada edição publicada.
 				</p>
 			</section>
@@ -22,8 +22,8 @@ const Info = () => {
 				<h3 className="text-lg font-semibold">Para Autores</h3>
 				<p className="mb-2 text-sm">
 					Deseja enviar contribuições à revista? Convidamos todos a conferirem as informações disponíveis
-					na seção <CustomLink href="/about">Sobre</CustomLink>, bem como as{" "}
-					<CustomLink href="/submissions">diretrizes para autores</CustomLink>. É necessário que os autores se
+					na seção <CustomLink href="/about">{t("aufklarung.about.title")}</CustomLink>, bem como as{" "}
+					<CustomLink href="/submissions">{t("aufklarung.submissions.guidelines")}</CustomLink>. É necessário que os autores se
 					cadastrem no sistema antes de submeterem um artigo; caso já tenha se cadastrado, basta acessar o
 					sistema e iniciar o processo de submissão.
 				</p>

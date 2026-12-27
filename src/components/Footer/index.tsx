@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import CustomLink from "@/components/Link";
 
 interface FooterIcon {
@@ -41,14 +43,16 @@ const Icons: FooterIcon[] = [
 	{ id: 30, url: "http://lib.utep.edu/search/tAufforderung+zum+Tanze./taufforderung+zum+tanze/-3,-1,0,B/browse", title: "UTEP", img: "/images/footer/utep.png", name: "University of Texas at El Paso Library" },
 	{ id: 31, url: "https://biblio.uottawa.ca/", title: "uOttawa", img: "/images/footer/uottawa.png", name: "University of Ottawa" },
 	{ id: 32, url: "https://www.worldcat.org/", title: "WorldCat", img: "/images/footer/worldcat.png", name: "WorldCat" },
-	{ id: 33, url: "https://worldwidescience.org/", title: "WorldWideScience", img: "/images/footer/wws.png", name: "WorldWideScience" },
+	{ id: 33, url: "https://www.worldwidescience.org/", title: "WorldWideScience", img: "/images/footer/wws.png", name: "WorldWideScience" },
 	{ id: 34, url: "https://www.crossref.org/", title: "Crossref", img: "/images/footer/crossref.png", name: "Crossref" },
 ];
 
 const Footer = () => {
+	const { t } = useTranslation();
+
 	return (
 		<footer className="flex flex-col items-center bg-brand-border text-sm px-4 md:px-8">
-			<strong className="my-2">{Icons.length} registros e indexações desta revista</strong>
+			<strong className="my-2">{t("aufklarung.footer.registrations")} {Icons.length}</strong>
 			<div className="flex flex-wrap justify-center max-w-[83%]">
 				{Icons.map(site => (
 					<CustomLink key={site.id} href={site.url} title={site.title} className="mx-1">
@@ -57,10 +61,10 @@ const Footer = () => {
 				))}
 			</div>
 			<p className="my-2">
-				©2014 Aufklärung®, doi:10.18012/ARF, e-ISSN 2318-9428, p-ISSN 2358-8470{" "}
-				<CustomLink href="mailto:revistaaufklarung@hotmail.com">revistaaufklarung@hotmail.com</CustomLink>{" "}
-				| João Pessoa - PB, Brasil |{" "}
-				<CustomLink href="https://creativecommons.org/licenses/by/4.0/">CC BY Attribution 4.0 International</CustomLink>
+				{t("aufklarung.footer.copyright")}{" "}
+				<CustomLink href="mailto:revistaaufklarung@hotmail.com">{t("aufklarung.footer.email")}</CustomLink>{" "}
+				| {t("aufklarung.footer.location")} |{" "}
+				<CustomLink href={t("aufklarung.footer.licenseUrl")}>{t("aufklarung.footer.license")}</CustomLink>
 			</p>
 		</footer>
 	);

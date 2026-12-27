@@ -11,7 +11,7 @@ const BlindReview = () => {
 		<>
 			<LocationInfo>{t("aufklarung.submissions.blindReview")}</LocationInfo>
 			<section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6">
-				<h2 className="text-xl font-bold mb-4">Assegurando a Avaliação por Pares Cega</h2>
+				<h2 className="text-xl font-bold mb-4">{t("aufklarung.submissions.blindReview")}</h2>
 				<p className="mb-4 text-sm">{t("aufklarung.submissions.blindReviewText")}</p>
 				<ol className="list-decimal pl-6 space-y-4 text-sm">
 					<li>

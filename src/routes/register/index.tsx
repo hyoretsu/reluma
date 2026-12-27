@@ -84,7 +84,7 @@ const Register = () => {
 
 	return (
 		<>
-			<LocationInfo>Cadastro</LocationInfo>
+			<LocationInfo>{t("aufklarung.register.title")}</LocationInfo>
 			<section className="mx-auto max-w-md px-4 sm:px-6 lg:px-8 py-6">
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<fieldset>
@@ -193,7 +193,7 @@ const Register = () => {
 					</fieldset>
 					{error && <p className="text-sm text-[#d32f2f]">{error}</p>}
 					<Button type="submit" disabled={pending}>
-						{pending ? "Cadastrando..." : t("aufklarung.register.submit")}
+						{t("aufklarung.register.submit")}
 					</Button>
 				</form>
 			</section>

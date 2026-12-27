@@ -1,4 +1,5 @@
 import { FaRegFilePdf } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 
 import CustomLink from "@/components/Link";
 
@@ -84,6 +85,8 @@ const articles = [
 ];
 
 const Issue = () => {
+	const { t } = useTranslation();
+
 	return (
 		<article className="my-4 mx-4 md:my-8 md:mx-8">
 			<span className="block text-sm font-bold mb-4 md:mb-4 ml-4 md:ml-8">
@@ -94,12 +97,12 @@ const Issue = () => {
 				<img src="/images/tmp/cover-19.png" alt="Capa da edição" className="max-h-[85vh] max-w-full" />
 				<span className="mb-4">Dossiê Sartre</span>
 				<span>
-					<strong>Publicado: </strong> 2020-02-19
+					<strong>{t("issue.published")}:</strong> 2020-02-19
 				</span>
 			</div>
 
 			<strong className="block text-[1.4em] font-semibold [font-variant:small-caps] text-brand-foreground my-4 md:my-4 ml-4 md:ml-8">
-				Editorial
+				{t("issue.editorial")}
 			</strong>
 			<section className="border-b border-brand-border px-2 md:px-8 pb-3 md:pb-6 mb-4 first-of:border-b-0">
 				<p className="text-[1.4em] font-semibold [font-variant:small-caps]">
@@ -112,12 +115,12 @@ const Issue = () => {
 					<span className="text-brand-foreground">{articles[0].pages}</span>
 				</div>
 				<button type="button" className="text-white bg-brand-secondary px-4 py-2 md:px-4 md:py-4 rounded-md mr-auto md:mr-auto hover:bg-brand-accent mb-2 md:mb-0 md:ml-auto">
-					<FaRegFilePdf className="mr-1" /> PDF
+					<FaRegFilePdf className="mr-1" /> {t("issue.pdf")}
 				</button>
 			</section>
 
 			<strong className="block text-[1.4em] font-semibold [font-variant:small-caps] text-brand-foreground my-4 md:my-4 ml-4 md:ml-8">
-				Artigos
+				{t("issue.articles")}
 			</strong>
 			{articles.slice(1).map((article, idx) => (
 				<section key={idx} className="border-b border-brand-border px-2 md:px-8 pb-3 md:pb-6 mb-4">
@@ -131,7 +134,7 @@ const Issue = () => {
 						<span className="text-brand-foreground">{article.pages}</span>
 					</div>
 					<button type="button" className="text-white bg-brand-secondary px-4 py-2 md:px-4 md:py-4 rounded-md mr-auto md:mr-auto hover:bg-brand-accent mb-2 md:mb-0 md:ml-auto">
-						<FaRegFilePdf className="mr-1" /> PDF
+						<FaRegFilePdf className="mr-1" /> {t("issue.pdf")}
 					</button>
 				</section>
 			))}

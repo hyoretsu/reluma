@@ -86,16 +86,16 @@ const Login = () => {
 					</div>
 					{error && <p className="text-sm text-[#d32f2f]">{error}</p>}
 					<CustomLink href="/forgot_password" className="text-brand-accent text-sm hover:text-brand-secondary">
-						Esqueceu a senha?
+						{t("aufklarung.login.forgotPassword")}
 					</CustomLink>
 					<Button type="submit" disabled={pending}>
-						{pending ? "Acessando..." : "Acesso"}
+						{t("aufklarung.login.submit")}
 					</Button>
 				</form>
 				<p className="mt-4 text-sm">
-					Não é um usuário?{" "}
+					{t("aufklarung.login.noAccount")}{" "}
 					<CustomLink href="/register" className="text-brand-accent font-bold hover:text-brand-secondary">
-						Registre-se no site
+						{t("aufklarung.login.registerLink")}
 					</CustomLink>
 				</p>
 			</section>

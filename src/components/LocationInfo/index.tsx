@@ -1,4 +1,5 @@
 import { useLocation } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
 import CustomLink from "@/components/Link";
 import type { ReactNode } from "react";
@@ -9,14 +10,15 @@ interface Props {
 
 const LocationInfo = ({ children }: Props) => {
 	const { pathname } = useLocation();
+	const { t } = useTranslation();
 
 	return (
 		<div className="text-sm mx-4 mb-2 md:mx-8">
-			<CustomLink href="/">Início</CustomLink>
+			<CustomLink href="/">{t("aufklarung.nav.home")}</CustomLink>
 			<span className="mx-1"> / </span>
 			{pathname.match(/\/issues/) && (
 				<span>
-					<CustomLink href="/issues">Arquivos</CustomLink>
+					<CustomLink href="/issues">{t("aufklarung.nav.archives")}</CustomLink>
 					<span className="mx-1"> / </span>
 				</span>
 			)}
