@@ -32,6 +32,20 @@ export type ThemeColors = typeof ThemeColors.static;
 export const ThemeMode = t.Union([t.Literal("dark"), t.Literal("light")]);
 export type ThemeMode = typeof ThemeMode.static;
 
+export const GetBrandingQuery = t.Object({
+	host: t.Optional(t.String({ minLength: 1 })),
+	slug: t.Optional(t.String({ minLength: 1 })),
+});
+export type GetBrandingQuery = typeof GetBrandingQuery.static;
+
+export const BrandingVariantItem = t.Object({
+	logoUrl: t.Optional(t.String({ format: "uri", maxLength: 1000 })),
+	name: t.String(),
+	siteUrl: t.Optional(t.String({ format: "uri", maxLength: 1000 })),
+	slug: t.String(),
+});
+export type BrandingVariantItem = typeof BrandingVariantItem.static;
+
 export const BrandingReturn = t.Object({
 	allowThemeToggle: t.Boolean(),
 	defaultTheme: ThemeMode,

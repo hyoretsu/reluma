@@ -35,7 +35,36 @@ export interface Branding {
 	siteUrl: string | null;
 }
 
-export async function getBranding(): Promise<Branding> {
-	const response = await legacyClient<Branding>({ method: "GET", url: "/branding" });
-	return response.data as Branding;
+export interface JournalVariant {
+	slug: string;
+	name: string;
+	logoUrl?: string;
+	siteUrl?: string;
+}
+
+/** Prefers the journal's custom domain (`siteUrl`) over the portal slug path (`/${slug}`). */
+export function journalUrl(variant: Pick<JournalVariant, "slug" | "siteUrl">): string {
+	return variant.siteUrl?.trim() || `/${variant.slug}`;
+}
+
+export async function getBranding(opts?: { slug?: string; host?: string }): Promise<Branding> {
+	const host = opts?.host ?? (typeof window !== "undefined" ? window.location.hostname : undefined);
+	const params: Record<string, string> = {};
+	if (opts?.slug) params.slug = opts.slug;
+	else if (host) params.host = host;
+
+	const response = await legacyClient<Branding>({
+		method: "GET",
+		params,
+		url: "/branding",
+	});
+	return response.data;
+}
+
+export async function listJournalVariants(): Promise<JournalVariant[]> {
+	const response = await legacyClient<JournalVariant[]>({
+		method: "GET",
+		url: "/branding/variants",
+	});
+	return response.data;
 }

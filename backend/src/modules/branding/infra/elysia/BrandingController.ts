@@ -1,6 +1,6 @@
-import Elysia from "elysia";
+import Elysia, { t } from "elysia";
 import { GlobalPlugin } from "@/shared/infra/elysia/global";
-import { BrandingReturn } from "../../dtos";
+import { BrandingReturn, BrandingVariantItem, GetBrandingQuery } from "../../dtos";
 import { GetBranding } from "../../useCases/GetBranding";
 
 export const BrandingController = new Elysia({ detail: { tags: ["Branding"] }, prefix: "/branding" })
@@ -8,4 +8,18 @@ export const BrandingController = new Elysia({ detail: { tags: ["Branding"] }, p
 	.resolve(({ db }) => ({
 		branding: new GetBranding(db),
 	}))
-	.get("/", async ({ branding }) => branding.execute(), { response: BrandingReturn });
+	.get(
+		"/",
+		({ branding, query, request }) =>
+			branding.execute(
+				query,
+				request.headers.get("origin") ?? request.headers.get("host") ?? undefined,
+			),
+		{
+			query: GetBrandingQuery,
+			response: { 200: BrandingReturn },
+		},
+	)
+	.get("/variants", ({ branding }) => branding.list(), {
+		response: { 200: t.Array(BrandingVariantItem) },
+	});
