@@ -1,0 +1,213 @@
+{
+	"common": {
+		"actions": {
+			"back": "Back",
+			"cancel": "Cancel",
+			"confirm": "Confirm",
+			"ok": "OK"
+		},
+		"app": {
+			"name": "Aufklärung - Revista de Filosofia"
+		},
+		"auth": {
+			"defaultUserName": "Demo user",
+			"errors": {
+				"invalidCredentials": "Use any email and a password with at least 6 characters."
+			}
+		},
+		"aufklarung": {
+			"site": {
+				"name": "Aufklärung - Revista de Filosofia",
+				"description": "Revista de filosofia com acesso livre e revisão por pares."
+			},
+			"nav": {
+				"home": "Início",
+				"current": "Atual",
+				"archives": "Arquivos",
+				"news": "Notícias",
+				"about": "Sobre",
+				"editorialTeam": "Equipe Editorial",
+				"indexCard": "Ficha Catalográfica",
+				"contact": "Contato",
+				"submissions": "Submissões",
+				"privacy": "Declaração de Privacidade",
+				"info": "Informações",
+				"login": "Acesso"
+			},
+			"footer": {
+				"registrations": "Registros e Indexações desta Revista:",
+				"copyright": "©2014 Aufklärung®, doi:10.18012/ARF, e-ISSN 2318-9428, p-ISSN 2358-8470",
+				"email": "revistaaufklarung@hotmail.com",
+				"location": "João Pessoa - PB, Brasil",
+				"license": "CC BY Attribution 4.0 International",
+				"licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+			},
+			"breadcrumb": {
+				"home": "Início",
+				"archives": "Arquivos"
+			},
+			"homepage": {
+				"welcome": "Bem-vindo!",
+				"readMore": "Saiba mais",
+				"currentIssue": "Edição Atual"
+			},
+			"submissions": {
+				"title": "Submissões",
+				"newSubmission": "Fazer nova submissão",
+				"pendingSubmissions": "ver suas submissões pendentes",
+				"conditions": "Condições para submissão",
+				"conditionsText": "Como parte do processo de submissão, os autores são obrigados a verificar a conformidade da submissão em relação a todos os itens listados a seguir. As submissões que não estiverem de acordo com as normas serão devolvidas aos autores.",
+				"guidelines": "Diretrizes para Autores",
+				"sections": "Seções aplicáveis para submissões",
+				"copyright": "Declaração de Direito Autoral",
+				"blindReview": "Avaliação por Pares Cega",
+				"blindReviewText": "Para assegurar a integridade da avaliação por pares cega, para submissões à revista, deve-se tomar todos os cuidados possíveis para não revelar a identidade de autores e avaliadores entre os mesmos durante o processo."
+			},
+			"news": {
+				"title": "Notícias",
+				"readMore": "Saiba mais"
+			},
+			"issues": {
+				"title": "Edições",
+				"current": "Edição Atual"
+			},
+			"about": {
+				"title": "Sobre a revista"
+			},
+			"contact": {
+				"title": "Contato"
+			},
+			"editorialTeam": {
+				"title": "Equipe Editorial"
+			},
+			"indexCard": {
+				"title": "Ficha Catalográfica",
+				"download": "Deseja baixar uma cópia?"
+			},
+			"privacy": {
+				"title": "Declaração de Privacidade"
+			},
+			"info": {
+				"title": "Informações"
+			},
+			"login": {
+				"title": "Acesso",
+				"email": "E-mail",
+				"password": "Senha",
+				"forgotPassword": "Esqueceu a senha?",
+				"submit": "Acesso",
+				"noAccount": "Não é um usuário? Registre-se no site",
+				"registerLink": "Registre-se no site"
+			},
+			"register": {
+				"title": "Cadastro",
+				"name": "Nome",
+				"surname": "Sobrenome",
+				"email": "E-mail",
+				"university": "Instituição/Afiliação",
+				"password": "Senha",
+				"repeatPassword": "Repetir senha",
+				"privacyAgreement": "Sim, eu concordo em ter meus dados coletados e armazenados de acordo com a declaração de privacidade.",
+				"notificationAgreement": "Sim, eu gostaria de ser notificado de publicações e anúncios novos.",
+				"submit": "Cadastrar",
+				"universities": ["UFCG", "UFMG", "UFPA", "UFPB", "UFPE", "UFPI", "UFPR"]
+			},
+			"form": {
+				"required": "Complete todos os campos obrigatórios.",
+				"invalidEmail": "O e-mail inserido é inválido.",
+				"passwordMismatch": "As senhas não são iguais."
+			}
+		},
+		"colorField": {
+			"area": "Saturation and brightness",
+			"areaValue": "Saturation {{saturation}}%, brightness {{brightness}}%",
+			"choose": "Choose a custom color",
+			"custom": "Custom color",
+			"hex": "Hexadecimal color",
+			"hue": "Hue"
+		},
+		"desktopUpdate": {
+			"available": "Version {{version}} is available.",
+			"error": "Could not update the app. Try again.",
+			"install": "Update and restart",
+			"installAndroid": "Update",
+			"installing": "Updating...",
+			"launching": "Updating to version {{version}}..."
+		},
+		"home": {
+			"auth": {
+				"description": "Backed by a persisted Zustand store.",
+				"emailLabel": "Email",
+				"passwordLabel": "Password",
+				"signedInAs": "Signed in as {{name}}",
+				"signIn": "Sign in locally",
+				"signingIn": "Signing in...",
+				"signOut": "Sign out",
+				"title": "Auth example"
+			},
+			"hero": {
+				"badge": "Frontend template",
+				"description": "This starter keeps the frontend intentionally small. Real apps can call generated hooks directly from routes or focused components, without a hand-written API wrapper in between.",
+				"title": "Simple route, local auth state, and room for generated API hooks."
+			},
+			"pattern": {
+				"description": "Keep template examples boring, direct, and easy to replace.",
+				"firstParagraph": "Put app-level state in <storePath>src/stores</storePath>, route UI in <routesPath>src/routes</routesPath>, and provider setup in <providersPath>src/Providers.tsx</providersPath>.",
+				"secondParagraph": "When a real API exists, keep <apiPath>src/lib/api</apiPath> for generated backend hooks and call those hooks from the route or component that owns the screen.",
+				"title": "Use this pattern"
+			}
+		},
+		"notifications": {
+			"close": "Close notification",
+			"networkError": "Unable to connect. Check your connection and try again.",
+			"timeout": "The operation took too long. Please try again."
+		},
+		"roles": {
+			"admin": "Administrator",
+			"user": "User"
+		},
+		"theme": {
+			"useDark": "Use dark theme",
+			"useLight": "Use light theme"
+		},
+		"ui": {
+			"close": "Close",
+			"confirm": "Confirm",
+			"confirmAction": "Confirm action?",
+			"create": "Create",
+			"datePlaceholder": "MM/DD/YYYY",
+			"dateRangePlaceholder": "MM/DD/YYYY - MM/DD/YYYY",
+			"done": "Completed.",
+			"exampleName": "Name",
+			"examplePlaceholder": "Example record",
+			"exampleTitle": "Background processing example",
+			"failed": "Operation failed.",
+			"loadMore": "Load more",
+			"noResults": "No results",
+			"notice": "Notice",
+			"numericPlaceholder": "1,000",
+			"ok": "OK",
+			"password": "New password",
+			"passwordPlaceholder": "At least 8 characters",
+			"processed": "Processed",
+			"processing": "Processing",
+			"register": "Create account",
+			"required": "Complete all required fields.",
+			"resetPassword": "Reset password",
+			"save": "Save",
+			"saved": "Saved.",
+			"screenActions": "Screen actions",
+			"search": "Search options",
+			"select": "Select an option",
+			"signInRequired": "Sign in to create examples.",
+			"verifyEmail": "Verify email"
+		},
+		"variantErrors": {
+			"DUPLICATE_VARIANT_SLUG": "A variant with this slug already exists.",
+			"FORBIDDEN": "Administrator access is required.",
+			"INVALID_VARIANT": "Check the variant configuration.",
+			"UNAUTHENTICATED": "Sign in to continue.",
+			"VARIANT_NOT_FOUND": "Variant not found."
+		}
+	}
+}
