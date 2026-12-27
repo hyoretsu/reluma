@@ -3,7 +3,7 @@ import { useThemeStore } from "@/stores/theme";
 import { Button } from "./Button";
 
 export function ThemeToggle() {
-	const { mode, allowThemeToggle, setMode, effectiveMode, applyTheme } = useThemeStore();
+	const { allowThemeToggle, setMode, effectiveMode, applyTheme } = useThemeStore();
 
 	if (!allowThemeToggle) return null;
 

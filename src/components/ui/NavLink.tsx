@@ -1,5 +1,4 @@
 import { Link as RouterLink, useLocation } from "@tanstack/react-router";
-import { useMatch } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import type { AnchorHTMLAttributes } from "react";
 
@@ -18,8 +17,7 @@ export function NavLink({
 	...props
 }: NavLinkProps) {
 	const { pathname } = useLocation();
-	const match = useMatch({ to });
-	const isActive = match ? match.isActive : pathname === to;
+	const isActive = pathname === to;
 
 	return (
 		<RouterLink

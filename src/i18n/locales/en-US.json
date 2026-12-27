@@ -14,6 +14,14 @@
 			"about": {
 				"title": "Sobre a revista"
 			},
+			"admin": {
+				"issues": {
+					"title": "Edições"
+				},
+				"submissions": {
+					"title": "Submissões"
+				}
+			},
 			"breadcrumb": {
 				"archives": "Arquivos",
 				"home": "Início"
@@ -165,6 +173,11 @@
 				"secondParagraph": "When a real API exists, keep <apiPath>src/lib/api</apiPath> for generated backend hooks and call those hooks from the route or component that owns the screen.",
 				"title": "Use this pattern"
 			}
+		},
+		"issue": {
+			"articles": "Artigos",
+			"editorial": "Editorial",
+			"pdf": "PDF"
 		},
 		"notFound": {
 			"subtitle": "Not Found",

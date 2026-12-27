@@ -12,7 +12,7 @@ import ky, { KyInstance, type Options } from "ky";
  * no cabeçalho `X-Company-Slug` (ou como parâmetro de query, conforme o contrato do backend).
  */
 
-const baseUrl = (import.meta.env as { VITE_API_URL?: string }).VITE_API_URL ?? "";
+const baseUrl = ((import.meta as unknown) as { env?: { VITE_API_URL?: string } })?.env?.VITE_API_URL ?? "";
 
 export function createApiClient(opts: { companySlug?: string } = {}): KyInstance {
 	const headers: Record<string, string> = {};
@@ -21,18 +21,9 @@ export function createApiClient(opts: { companySlug?: string } = {}): KyInstance
 	}
 
 	return ky.create({
-		prefixUrl: baseUrl,
+		prefix: baseUrl,
 		credentials: "include",
 		headers,
-		hooks: {
-			beforeError: [error => {
-				if (error.response) {
-					// Anexa o corpo da resposta ao erro para facilitar o tratamento nos hooks de API.
-					void error.response.json().catch(() => null);
-				}
-				return error;
-			}],
-		},
 	});
 }
 
