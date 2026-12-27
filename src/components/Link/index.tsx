@@ -1,20 +1,32 @@
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { AnchorHTMLAttributes } from "react";
 
+const staticFileExtensions = [".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".pdf", ".ico", ".woff", ".woff2"];
+
+function isStaticFile(href: string): boolean {
+	if (!href.startsWith("/")) return false;
+	const pathname = href.split("?", 1)[0];
+	return staticFileExtensions.some(ext => pathname.toLowerCase().endsWith(ext));
+}
+
 interface CustomLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 	href: string;
 }
 
 const CustomLink = ({ children, href, ...props }: CustomLinkProps) => {
-	if (href.startsWith("http") || href.includes(".png")) {
+	const external = /^https?:\/\//i.test(href) || href.startsWith("mailto:");
+
+	if (external || isStaticFile(href)) {
 		return (
-			<a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+			<a
+				href={href}
+				target={external || isStaticFile(href) ? "_blank" : undefined}
+				rel={external ? "noopener noreferrer" : undefined}
+				{...props}
+			>
 				{children}
 			</a>
 		);
-	}
-	if (href.startsWith("mailto:")) {
-		return <a href={href}>{children}</a>;
 	}
 
 	return <RouterLink to={href} {...props}>{children}</RouterLink>;

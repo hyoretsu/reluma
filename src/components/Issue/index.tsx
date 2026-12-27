@@ -2,6 +2,7 @@ import { FaRegFilePdf } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 
 import CustomLink from "@/components/Link";
+import { ArticleCard } from "./ArticleCard";
 
 const articles = [
 	{
@@ -97,7 +98,7 @@ const Issue = () => {
 				<img src="/images/tmp/cover-19.png" alt="Capa da edição" className="max-h-[85vh] max-w-full" />
 				<span className="mb-4">Dossiê Sartre</span>
 				<span>
-					<strong>{t("issue.published")}:</strong> 2020-02-19
+					<strong>Publicado: </strong> 2020-02-19
 				</span>
 			</div>
 
@@ -107,7 +108,7 @@ const Issue = () => {
 			<section className="border-b border-brand-border px-2 md:px-8 pb-3 md:pb-6 mb-4 first-of:border-b-0">
 				<p className="text-[1.4em] font-semibold [font-variant:small-caps]">
 					<CustomLink href="/issues/19/articles/1" className="text-brand-accent hover:text-brand-secondary">
-						Apresentação
+						{articles[0].title}
 					</CustomLink>
 				</p>
 				<div className="flex justify-between text-sm mt-1 mb-6">
@@ -123,20 +124,7 @@ const Issue = () => {
 				{t("issue.articles")}
 			</strong>
 			{articles.slice(1).map((article, idx) => (
-				<section key={idx} className="border-b border-brand-border px-2 md:px-8 pb-3 md:pb-6 mb-4">
-					<p className="text-[1.4em] font-semibold [font-variant:small-caps]">
-						<CustomLink href={article.href} className="text-brand-accent hover:text-brand-secondary">
-							{article.title}
-						</CustomLink>
-					</p>
-					<div className="flex justify-between text-sm mt-1 mb-6">
-						<p>{article.author}</p>
-						<span className="text-brand-foreground">{article.pages}</span>
-					</div>
-					<button type="button" className="text-white bg-brand-secondary px-4 py-2 md:px-4 md:py-4 rounded-md mr-auto md:mr-auto hover:bg-brand-accent mb-2 md:mb-0 md:ml-auto">
-						<FaRegFilePdf className="mr-1" /> {t("issue.pdf")}
-					</button>
-				</section>
+				<ArticleCard key={idx} {...article} />
 			))}
 		</article>
 	);

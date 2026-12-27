@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import CustomLink from "@/components/Link";
 import LocationInfo from "@/components/LocationInfo";
+import { IssueCard } from "@/components/Issue/IssueCard";
 
 const issues = [
 	{
@@ -130,21 +130,7 @@ const Archives = () => {
 			<LocationInfo>Arquivos</LocationInfo>
 			<section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6">
 				{issues.map(issue => (
-					<section key={issue.number} className="border-b border-brand-border pb-6 mb-6 last-of-type:border-0 last-of-type:mb-0">
-						<CustomLink href={`/issues/${issue.number}`}>
-							<img src={issue.cover} alt="Capa da edição" className="h-32 object-cover rounded mb-2" />
-						</CustomLink>
-						<div>
-							<h4 className="text-lg font-bold mb-1">
-								<CustomLink href={`/issues/${issue.number}`}>{issue.title}</CustomLink>
-							</h4>
-							<span className="block text-brand-accent text-sm mb-2">{issue.volume}</span>
-							<p className="text-sm">
-								As opiniões e conceitos veiculados por este periódico são de responsabilidade dos seus
-								autores, que gozam de plena liberdade de opinião e de crítica.
-							</p>
-						</div>
-					</section>
+					<IssueCard key={issue.number} {...issue} />
 				))}
 			</section>
 		</>
