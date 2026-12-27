@@ -1,4 +1,4 @@
-# ts-monorepo
+# Aufklärung - Revista de Filosofia
 
 A full-stack TypeScript template: an Elysia API and worker on Bun, a React app that also ships as a Tauri desktop and mobile app, and the pipelines, infrastructure and telemetry to run them.
 
@@ -364,7 +364,7 @@ You need [Bun](https://bun.sh) 1.4.4 or later, plus PostgreSQL, Redis and Rabbit
 
 ```sh
 git clone https://github.com/hyoretsu/aufklarung.git
-cd ts-monorepo
+cd aufklarung
 bun install
 
 cat > backend/.env <<'EOF'

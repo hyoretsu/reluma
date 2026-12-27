@@ -1,7 +1,7 @@
 # IMAGE_REPOSITORY (registry/owner/repository) and IMAGE_TAG select every image: `stable` (releases, default), `nightly` (every
 # main build), `X.Y.Z` or `sha-<commit>`. BACKEND_IMAGE / WORKER_IMAGE / FRONTEND_IMAGE override one service, to pin it by digest.
 # `.env` comes from `sops decrypt --output .env infra/compose/production.enc.env` (docs/development/secrets.md).
-name: template-production
+name: aufklarung-production
 # Unprivileged, without capabilities, on a read-only root filesystem: only /tmp is writable.
 x-hardened: &hardened
   init: true

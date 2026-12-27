@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ts-monorepo-worker
+  name: aufklarung-worker
 spec:
   replicas: 1
   revisionHistoryLimit: 2
@@ -9,11 +9,11 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: ts-monorepo-worker
+      app.kubernetes.io/name: aufklarung-worker
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: ts-monorepo-worker
+        app.kubernetes.io/name: aufklarung-worker
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -32,7 +32,7 @@ spec:
             capabilities: { drop: [ALL] }
           envFrom:
             - secretRef:
-                name: ts-monorepo-env
+                name: aufklarung-env
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
           resources:

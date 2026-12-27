@@ -76,7 +76,7 @@
 	],
 	"refresh": "15s",
 	"schemaVersion": 41,
-	"tags": ["otel", "template"],
+	"tags": ["otel", "aufklarung"],
 	"templating": {
 		"list": [
 			{
@@ -117,7 +117,7 @@
 		"from": "now-1h",
 		"to": "now"
 	},
-	"title": "template - PostgreSQL and Redis",
-	"uid": "template-dependencies",
+	"title": "aufklarung - PostgreSQL and Redis",
+	"uid": "aufklarung-dependencies",
 	"version": 1
 }

@@ -98,7 +98,7 @@
 	],
 	"refresh": "15s",
 	"schemaVersion": 41,
-	"tags": ["otel", "template"],
+	"tags": ["otel", "aufklarung"],
 	"templating": {
 		"list": [
 			{
@@ -139,7 +139,7 @@
 		"from": "now-1h",
 		"to": "now"
 	},
-	"title": "template - Workers",
-	"uid": "template-workers",
+	"title": "aufklarung - Workers",
+	"uid": "aufklarung-workers",
 	"version": 1
 }

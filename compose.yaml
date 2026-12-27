@@ -1,4 +1,4 @@
-name: template
+name: aufklarung
 
 # Development stack. Start it with `bun run dev:up` (scripts/dev-up.ts): the host decrypts the SOPS secrets and hands every
 # service only its own variables, so neither `sops` nor the age key exists in a container. See docs/development/dev-stack.md.

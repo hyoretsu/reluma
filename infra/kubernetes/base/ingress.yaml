@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: ts-monorepo
+  name: aufklarung
 spec:
   ingressClassName: traefik
   rules:
@@ -12,11 +12,11 @@ spec:
           - path: /
             pathType: Prefix
             backend:
-              service: { name: ts-monorepo-frontend, port: { name: http } }
+              service: { name: aufklarung-frontend, port: { name: http } }
     - host: api.invalid
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
-              service: { name: ts-monorepo-backend, port: { name: http } }
+              service: { name: aufklarung-backend, port: { name: http } }

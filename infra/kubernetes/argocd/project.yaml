@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
-  name: ts-monorepo
+  name: aufklarung
   namespace: argocd
 spec:
   description: this project
@@ -9,8 +9,8 @@ spec:
     - https://github.com/hyoretsu/aufklarung
     - https://isindir.github.io/sops-secrets-operator/
   destinations:
-    - { server: https://kubernetes.default.svc, namespace: ts-monorepo-staging }
-    - { server: https://kubernetes.default.svc, namespace: ts-monorepo-prod }
+    - { server: https://kubernetes.default.svc, namespace: aufklarung-staging }
+    - { server: https://kubernetes.default.svc, namespace: aufklarung-prod }
     - { server: https://kubernetes.default.svc, namespace: sops-operator }
   clusterResourceWhitelist:
     - { group: "", kind: Namespace }

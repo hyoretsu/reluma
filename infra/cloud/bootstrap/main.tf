@@ -39,7 +39,7 @@ variable "github_owner" {
 
 variable "github_repository" {
   type    = string
-  default = "ts-monorepo"
+  default = "aufklarung"
 }
 
 variable "state_bucket" {
@@ -125,7 +125,7 @@ variable "prod_reviewer_ids" {
 variable "name_prefix" {
   type        = string
   description = "Project name: prefix of every AWS resource and the name of the public files bucket."
-  default     = "ts-monorepo"
+  default     = "aufklarung"
 }
 
 variable "base_domain" {
@@ -160,7 +160,7 @@ variable "files_env_file" {
 provider "aws" {
   region = var.region
   default_tags {
-    tags = { project = "ts-monorepo", managed-by = "opentofu-bootstrap" }
+    tags = { project = "aufklarung", managed-by = "opentofu-bootstrap" }
   }
 }
 

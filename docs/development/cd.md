@@ -84,7 +84,7 @@ provides, and falls back to the build-time `VITE_API_URL` / `VITE_CDN_URL`. The 
 `localhost`. `frontend/sws.toml` serves `/config.js` with `Cache-Control: no-cache` (scripts are otherwise cached for a
 year), so a changed file takes effect on the next page load.
 
-- **Kubernetes:** each overlay has a `config.js` turned into the `ts-monorepo-frontend-config` ConfigMap by Kustomize (the name
+- **Kubernetes:** each overlay has a `config.js` turned into the `aufklarung-frontend-config` ConfigMap by Kustomize (the name
   carries a content hash, so editing it rolls the frontend pods) and mounted at `/public/config.js`.
 - **Compose:** `compose.production.yaml` bind-mounts `infra/compose/frontend-config.js` (a sample; set your API URL).
 - On any other platform mount the environment's file at the same path.
@@ -418,9 +418,9 @@ variants or split signing credentials into variant-specific environments first.
 
 ## Grafana dashboards (OpenTofu)
 
-`infra/cloud/grafana` manages the project's folder (title `ts-monorepo`, optional uid from `GRAFANA_FOLDER_UID`) and one `grafana_dashboard`
+`infra/cloud/grafana` manages the project's folder (title `aufklarung`, optional uid from `GRAFANA_FOLDER_UID`) and one `grafana_dashboard`
 per `observability/grafana/dashboards/*.json` (`overwrite = true`, so dashboards previously pushed with curl are adopted by their
-uid). State lives in the same R2 bucket (`ts-monorepo/grafana.tfstate`). `.github/workflows/grafana-dashboards.yml` runs on changes to
+uid). State lives in the same R2 bucket (`aufklarung/grafana.tfstate`). `.github/workflows/grafana-dashboards.yml` runs on changes to
 the dashboards, the module or the workflow: a pull request (non-fork) only runs `tofu fmt -check`, `validate` and `plan`; a push to
 `main` or a manual run also applies. Applies are never cancelled; only superseded pull request plans are. Without `GRAFANA_URL`
 (`.github/vars/staging.env`) or `GRAFANA_TOKEN` (SOPS) the job skips with a notice. It reads the R2 state backend from the bootstrap's
@@ -602,7 +602,7 @@ The envs require the variable `webhook_secret`, which the workflow sets as `TF_V
 private. `lambda_bundle` defaults to `backend/out/lambda/webhooks/index.mjs`, which `bunx turbo run export --filter backend` produces
 (do not commit `out/`). If the backend's Lambda entrypoint moves, change that default and `infra/cloud/modules/webhook-edge`.
 
-State lives in a Cloudflare R2 bucket through the `s3` backend, one key per environment (`ts-monorepo/staging/webhook-edge.tfstate`, `ts-monorepo/prod/webhook-edge.tfstate`; a project that applied the former literal `%s` key must move that state to the new key before the next apply) (`use_lockfile`; R2 implements the conditional writes it
+State lives in a Cloudflare R2 bucket through the `s3` backend, one key per environment (`aufklarung/staging/webhook-edge.tfstate`, `aufklarung/prod/webhook-edge.tfstate`; a project that applied the former literal `%s` key must move that state to the new key before the next apply) (`use_lockfile`; R2 implements the conditional writes it
 needs, but the lock was never exercised against R2: test two concurrent applies before relying on it). R2 has no bucket
 versioning, so a corrupted state cannot be rolled back: copy it elsewhere periodically.
 
@@ -668,19 +668,19 @@ through `sops` ([secrets guide](secrets.md)), and never sync the empty Kubernete
 ## Kubernetes and Argo CD
 
 Manifests live in `infra/kubernetes/` (Kustomize): `base/` holds the migrate hook, backend, worker, frontend, PodDisruptionBudgets
-and Ingress (class `traefik`); `overlays/staging` (namespace `ts-monorepo-staging`, image tag `nightly`, hosts
-`staging.example.com` / `staging-api.example.com`) and `overlays/prod` (namespace `ts-monorepo-prod`, tag `stable`,
+and Ingress (class `traefik`); `overlays/staging` (namespace `aufklarung-staging`, image tag `nightly`, hosts
+`staging.example.com` / `staging-api.example.com`) and `overlays/prod` (namespace `aufklarung-prod`, tag `stable`,
 `example.com` / `api.example.com`, 2 replicas of backend and frontend) only patch tag, hosts and replicas: set your real hosts
 there. `infra/kubernetes/argocd/` has the `AppProject` and the two `Application`s (staging syncs automatically, prod manually);
 the `repoURL`, namespaces and project name follow this repository, so adapt them in a copy.
 
 Staging follows the `staging` branch, not `main`: the `Promote staging` job of `nightly.yml` moves it to a commit after
 that commit's images are published, so a sync never deploys ahead of its images. Argo CD stamps the revision on the pod
-templates (`ts-monorepo/revision`), which restarts the pods on every promotion although the tag stays `nightly`. Never commit
+templates (`aufklarung/revision`), which restarts the pods on every promotion although the tag stays `nightly`. Never commit
 to `staging` directly. After editing an `Application`, apply it with `kubectl apply -f infra/kubernetes/argocd/<staging|prod>.yaml`.
 
-Migrations are an Argo CD `PreSync` Job (`ts-monorepo-migrate`) running `bun run migrate:deploy` from `packages/sql`, equivalent to the
-compose `migrate` service. Every workload reads one Secret, `ts-monorepo-env`, committed only encrypted
+Migrations are an Argo CD `PreSync` Job (`aufklarung-migrate`) running `bun run migrate:deploy` from `packages/sql`, equivalent to the
+compose `migrate` service. Every workload reads one Secret, `aufklarung-env`, committed only encrypted
 (`overlays/*/secret.enc.yaml`, a `SopsSecret` turned into the Secret by sops-secrets-operator): see
 [Secrets](secrets.md#kubernetes-sops-secrets-operator). The images are `ghcr.io/hyoretsu/aufklarung_{backend,worker,frontend}`
 (`ghcr.io/<owner>/<repository>_<service>`, as built by `nightly.yml`).
@@ -711,10 +711,10 @@ talks to the API URL in its ConfigMap (see [API URL per environment](#api-url-pe
 
 Production follows releases without an extra commit per release: `argocd/prod.yaml` uses `targetRevision: "*"`, so Argo CD reads
 the manifests of the highest semver tag (`vX.Y.Z`), and the overlay keeps the moving `stable` image tag
-(`imagePullPolicy: Always`). To release: run `stable.yml`, then sync `ts-monorepo-prod`. Like staging, Argo CD stamps the
+(`imagePullPolicy: Always`). To release: run `stable.yml`, then sync `aufklarung-prod`. Like staging, Argo CD stamps the
 release's revision on the pod templates, so a sync to a new release restarts the pods even when only the image behind `stable` changed.
-Only an image retagged without a new release needs `kubectl -n ts-monorepo-prod rollout restart deploy`. Rollback is
-`argocd app set ts-monorepo-prod --revision vX.Y.Z`, but the `stable` image is not versioned: pin a digest or `X.Y.Z` in the overlay
+Only an image retagged without a new release needs `kubectl -n aufklarung-prod rollout restart deploy`. Rollback is
+`argocd app set aufklarung-prod --revision vX.Y.Z`, but the `stable` image is not versioned: pin a digest or `X.Y.Z` in the overlay
 when an exactly reproducible rollout is required.
 
 ## Local verification

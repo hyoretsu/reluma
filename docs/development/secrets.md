@@ -12,16 +12,16 @@ fills the values with `sops`.
 
 ## Files
 
-| File                                                | Consumer                                                  | Decrypted by                    | age recipients (template: personal only) |
-| --------------------------------------------------- | --------------------------------------------------------- | ------------------------------- | ---------------------------------------- |
-| `infra/kubernetes/overlays/staging/secret.enc.yaml` | Secret `ts-monorepo-env`, namespace `ts-monorepo-staging` | sops-secrets-operator           | personal, staging                        |
-| `infra/kubernetes/overlays/prod/secret.enc.yaml`    | Secret `ts-monorepo-env`, namespace `ts-monorepo-prod`    | sops-secrets-operator           | personal, prod                           |
-| `infra/compose/production.enc.env`                  | `compose.production.yaml` (`.env`)                        | `sops decrypt` on the host      | personal, prod                           |
-| `.github/secrets/staging.enc.yaml`                  | nightly and CI workflows                                  | `.github/actions/sops-env`      | personal, staging                        |
-| `.github/secrets/prod.enc.yaml`                     | stable workflows                                          | `.github/actions/sops-env`      | personal, prod                           |
-| `backend/dev.enc.env`, `frontend/dev.enc.env`       | local `dev` (replaces `.env`)                             | `sops-run`, `scripts/dev-up.ts` | personal                                 |
-| `{backend,frontend,packages/sql}/local.enc.env`     | per-person variables (replace `.env`); **untracked**      | `sops-run`                      | personal                                 |
-| `infra/cloud/bootstrap.enc.env`                     | OpenTofu bootstrap (`bun run infra:bootstrap`)            | `scripts/with-secrets.ts`       | personal                                 |
+| File                                                | Consumer                                                | Decrypted by                    | age recipients (template: personal only) |
+| --------------------------------------------------- | ------------------------------------------------------- | ------------------------------- | ---------------------------------------- |
+| `infra/kubernetes/overlays/staging/secret.enc.yaml` | Secret `aufklarung-env`, namespace `aufklarung-staging` | sops-secrets-operator           | personal, staging                        |
+| `infra/kubernetes/overlays/prod/secret.enc.yaml`    | Secret `aufklarung-env`, namespace `aufklarung-prod`    | sops-secrets-operator           | personal, prod                           |
+| `infra/compose/production.enc.env`                  | `compose.production.yaml` (`.env`)                      | `sops decrypt` on the host      | personal, prod                           |
+| `.github/secrets/staging.enc.yaml`                  | nightly and CI workflows                                | `.github/actions/sops-env`      | personal, staging                        |
+| `.github/secrets/prod.enc.yaml`                     | stable workflows                                        | `.github/actions/sops-env`      | personal, prod                           |
+| `backend/dev.enc.env`, `frontend/dev.enc.env`       | local `dev` (replaces `.env`)                           | `sops-run`, `scripts/dev-up.ts` | personal                                 |
+| `{backend,frontend,packages/sql}/local.enc.env`     | per-person variables (replace `.env`); **untracked**    | `sops-run`                      | personal                                 |
+| `infra/cloud/bootstrap.enc.env`                     | OpenTofu bootstrap (`bun run infra:bootstrap`)          | `scripts/with-secrets.ts`       | personal                                 |
 
 The shipped key names:
 
@@ -174,8 +174,8 @@ credentials come from the CLI (see `cd.md`).
 
 `infra/kubernetes/argocd/sops-operator.yaml` installs the operator (Helm chart pinned) into the namespace `sops-operator`;
 `overlays/*/secret.enc.yaml` is a regular resource of each overlay, so Argo CD applies the `SopsSecret` and the operator
-creates the Secret `ts-monorepo-env`. The Deployments, the worker and the PreSync migrate Job read it with
-`envFrom: ts-monorepo-env`. The files are a `SopsSecret` (`isindir.github.com/v1alpha3`); only `spec.secretTemplates` is encrypted
+creates the Secret `aufklarung-env`. The Deployments, the worker and the PreSync migrate Job read it with
+`envFrom: aufklarung-env`. The files are a `SopsSecret` (`isindir.github.com/v1alpha3`); only `spec.secretTemplates` is encrypted
 (`encrypted_suffix: Templates`).
 
 One-time bootstrap (by a person; nothing here is automated):
@@ -190,9 +190,9 @@ One-time bootstrap (by a person; nothing here is automated):
 
 2. `kubectl apply -f infra/kubernetes/argocd/project.yaml -f infra/kubernetes/argocd/sops-operator.yaml`.
 3. Fill the real values: `sops infra/kubernetes/overlays/<env>/secret.enc.yaml`, commit, push.
-4. Migrating from a hand-made Secret: delete `ts-monorepo-env` right before the first sync (running pods keep their loaded
+4. Migrating from a hand-made Secret: delete `aufklarung-env` right before the first sync (running pods keep their loaded
    environment). The PreSync migrate Job runs before the `SopsSecret` exists on the first sync, so create the Secret first with
-   `argocd app sync ts-monorepo-<env> --resource isindir.github.com:SopsSecret:ts-monorepo-env`, then sync normally. The same applies
+   `argocd app sync aufklarung-<env> --resource isindir.github.com:SopsSecret:aufklarung-env`, then sync normally. The same applies
    to a brand-new namespace.
 
 Isolation between staging and prod is at the repository and CI level; inside a shared cluster the operator can decrypt both.

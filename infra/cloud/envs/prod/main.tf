@@ -7,7 +7,7 @@ terraform {
   # State lives in a Cloudflare R2 bucket (created by infra/cloud/bootstrap). Bucket, credentials and endpoint come from CI:
   # `-backend-config=bucket=...`, `access_key`/`secret_key` and AWS_ENDPOINT_URL_S3.
   backend "s3" {
-    key                         = "ts-monorepo/prod/webhook-edge.tfstate"
+    key                         = "aufklarung/prod/webhook-edge.tfstate"
     region                      = "auto"
     use_path_style              = true
     use_lockfile                = true
@@ -55,13 +55,13 @@ provider "cloudflare" {}
 provider "aws" {
   region = var.region
   default_tags {
-    tags = { project = "ts-monorepo", environment = "prod", managed-by = "opentofu" }
+    tags = { project = "aufklarung", environment = "prod", managed-by = "opentofu" }
   }
 }
 
 module "webhook_edge" {
   source           = "../../modules/webhook-edge"
-  name_prefix      = "ts-monorepo-prod"
+  name_prefix      = "aufklarung-prod"
   lambda_bundle    = var.lambda_bundle
   secret_env       = { WEBHOOK_SECRET = var.webhook_secret }
   alarm_topic_arns = var.alarm_topic_arns
@@ -69,7 +69,7 @@ module "webhook_edge" {
 
 module "webhook_domain" {
   source                = "../../modules/webhook-domain"
-  name                  = "ts-monorepo-prod-webhooks"
+  name                  = "aufklarung-prod-webhooks"
   cloudflare_account_id = var.cloudflare_account_id
   base_domain           = var.base_domain
   hostname              = "webhook.${var.base_domain}"

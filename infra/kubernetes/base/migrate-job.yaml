@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ts-monorepo-migrate
+  name: aufklarung-migrate
   annotations:
     argocd.argoproj.io/hook: PreSync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
@@ -31,7 +31,7 @@ spec:
           command: ["bun", "run", "migrate:deploy"]
           envFrom:
             - secretRef:
-                name: ts-monorepo-env
+                name: aufklarung-env
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
       volumes:

@@ -2,19 +2,19 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: ts-monorepo-backend
+  name: aufklarung-backend
 spec:
   maxUnavailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: ts-monorepo-backend
+      app.kubernetes.io/name: aufklarung-backend
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: ts-monorepo-frontend
+  name: aufklarung-frontend
 spec:
   maxUnavailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: ts-monorepo-frontend
+      app.kubernetes.io/name: aufklarung-frontend

@@ -1,4 +1,4 @@
-# sops-secrets-operator: turns the committed SopsSecret objects (overlays/*/secret.enc.yaml) into the `ts-monorepo-env`
+# sops-secrets-operator: turns the committed SopsSecret objects (overlays/*/secret.enc.yaml) into the `aufklarung-env`
 # Secret of each namespace. The age private keys come from the Secret `sops-age-keys`, created once by hand
 # (docs/development/secrets.md); it is never committed.
 apiVersion: argoproj.io/v1alpha1
@@ -7,7 +7,7 @@ metadata:
   name: sops-operator
   namespace: argocd
 spec:
-  project: ts-monorepo
+  project: aufklarung
   source:
     repoURL: https://isindir.github.io/sops-secrets-operator/
     chart: sops-secrets-operator

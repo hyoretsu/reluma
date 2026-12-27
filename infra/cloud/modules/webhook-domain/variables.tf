@@ -1,6 +1,6 @@
 variable "name" {
   type        = string
-  description = "Worker script name, e.g. ts-monorepo-staging-webhooks."
+  description = "Worker script name, e.g. aufklarung-staging-webhooks."
 }
 
 variable "cloudflare_account_id" {

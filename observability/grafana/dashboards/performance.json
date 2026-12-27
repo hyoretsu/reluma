@@ -796,7 +796,7 @@
 	],
 	"refresh": "30s",
 	"schemaVersion": 41,
-	"tags": ["otel", "template"],
+	"tags": ["otel", "aufklarung"],
 	"templating": {
 		"list": [
 			{
@@ -873,7 +873,7 @@
 		"from": "now-6h",
 		"to": "now"
 	},
-	"title": "template - Performance",
-	"uid": "template-performance",
+	"title": "aufklarung - Performance",
+	"uid": "aufklarung-performance",
 	"version": 2
 }

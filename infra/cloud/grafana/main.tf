@@ -9,7 +9,7 @@ terraform {
     grafana = { source = "grafana/grafana", version = "~> 4.0" }
   }
   backend "s3" {
-    key                         = "ts-monorepo/grafana.tfstate"
+    key                         = "aufklarung/grafana.tfstate"
     region                      = "auto"
     use_path_style              = true
     use_lockfile                = true
@@ -23,7 +23,7 @@ terraform {
 
 variable "folder_title" {
   type    = string
-  default = "ts-monorepo"
+  default = "aufklarung"
 }
 
 variable "folder_uid" {

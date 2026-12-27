@@ -142,7 +142,7 @@
 	],
 	"refresh": "15s",
 	"schemaVersion": 41,
-	"tags": ["otel", "template"],
+	"tags": ["otel", "aufklarung"],
 	"templating": {
 		"list": [
 			{
@@ -183,7 +183,7 @@
 		"from": "now-1h",
 		"to": "now"
 	},
-	"title": "template - Runtime and OTEL pipeline",
-	"uid": "template-runtime",
+	"title": "aufklarung - Runtime and OTEL pipeline",
+	"uid": "aufklarung-runtime",
 	"version": 1
 }

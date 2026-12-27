@@ -1,5 +1,5 @@
 {
-  "name": "template-observability",
+  "name": "aufklarung-observability",
   "services":
     {
       "collector":

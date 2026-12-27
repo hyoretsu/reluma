@@ -4,10 +4,10 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ts-monorepo-prod
+  name: aufklarung-prod
   namespace: argocd
 spec:
-  project: ts-monorepo
+  project: aufklarung
   source:
     repoURL: https://github.com/hyoretsu/aufklarung
     targetRevision: "*"
@@ -16,9 +16,9 @@ spec:
     kustomize:
       commonAnnotationsEnvsubst: true
       commonAnnotations:
-        ts-monorepo/revision: ${ARGOCD_APP_REVISION}
+        aufklarung/revision: ${ARGOCD_APP_REVISION}
   destination:
     server: https://kubernetes.default.svc
-    namespace: ts-monorepo-prod
+    namespace: aufklarung-prod
   syncPolicy:
     syncOptions: [CreateNamespace=true]

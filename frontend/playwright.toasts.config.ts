@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 const port = 55562;
 export default defineConfig({
-	outputDir: "/tmp/ts-monorepo-toast-browser-results",
+	outputDir: "/tmp/aufklarung-toast-browser-results",
 	projects: [
 		{ name: "desktop", use: { ...devices["Desktop Chrome"] } },
 		{ name: "mobile", use: { ...devices["Pixel 7"] } },
