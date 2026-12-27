@@ -1,0 +1,164 @@
+name: Apps
+
+# Native app builds of one channel, called by nightly.yml and stable.yml with the plan of apps-plan.yml. Nothing is published
+# here: the installers stay as artifacts of the run until apps-publish.yml. nightly.yml runs this alongside CI.
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: nightly or stable
+        type: string
+        required: true
+      plan:
+        description: Outputs of apps-plan.yml, as JSON
+        type: string
+        required: true
+      sha:
+        description: Commit to build instead of the caller's (stable.yml builds the release commit it just tagged)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_SHA: ${{ inputs.sha || github.sha }}
+
+jobs:
+  platforms:
+    name: ${{ matrix.platform }} (app build)${{ matrix.variant.suffix }}
+    # Per-platform group shared only with its matching cancel-apps job in nightly.yml, so platforms never cancel each other.
+    concurrency:
+      group: apps-${{ github.run_id }}-${{ matrix.platform }}${{ matrix.variant.suffix }}
+      cancel-in-progress: false
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include: ${{ fromJSON(fromJSON(inputs.plan).matrix) }}
+    env:
+      # Pin compiler and Bun (packageManager) for every platform.
+      RUST_TOOLCHAIN: "1.95.0"
+      ANDROID_TARGET_SDK: "36"
+      CARGO_XWIN_VERSION: "0.23.1"
+      # Compiling incrementally only bloats the cached target directory.
+      CARGO_INCREMENTAL: "0"
+      VARIANT: ${{ matrix.variant.slug }}
+      CARGO_TARGET_DIR: ${{ github.workspace }}/frontend/src-tauri/target
+      PLATFORM: ${{ matrix.platform }}
+      EXPECTED_VERSION: ${{ fromJSON(inputs.plan).version }}
+      BASE_VERSION: ${{ fromJSON(inputs.plan).base }}
+      BUILD_NUMBER: ${{ fromJSON(inputs.plan).build }}
+      PACK_SITE: ${{ matrix.site }}
+      CHANNEL: ${{ fromJSON(inputs.plan).channel }}
+      # Written by the bootstrap (infra/cloud/bootstrap); the frontend build and the updater endpoints read it.
+      VITE_CDN_URL: ${{ vars.VITE_CDN_URL }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+      # Independent preparation runs in the background while the ordered chains (JDK before the Android SDK; toolchain,
+      # Rust cache and cargo-xwin, which share ~/.cargo) run in the foreground.
+      - name: Set up Bun and install dependencies
+        background: true
+        uses: ./.github/actions/setup-bun
+        with:
+          ignore-scripts: "true"
+      - name: Load SOPS secrets
+        background: true
+        uses: ./.github/actions/sops-env
+        with:
+          environment: ${{ inputs.channel == 'stable' && 'prod' || 'staging' }}
+          age-key: ${{ inputs.channel == 'stable' && secrets.SOPS_AGE_KEY_PRODUCTION || secrets.SOPS_AGE_KEY_STAGING }}
+      - name: Linux native dependencies
+        background: true
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      # Windows installers are cross-compiled on Linux (billed 1x, Windows is 2x).
+      - name: Windows cross-compile toolchain
+        background: true
+        if: matrix.platform == 'windows'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis lld llvm clang
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        background: true
+        if: matrix.kind == 'android'
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          # The system after the variant ends its name: `brand` never restores or prunes the cache of `brand-2`.
+          key: gradle-${{ matrix.variant.slug }}-${{ runner.os }}-${{ hashFiles('frontend/src-tauri/Cargo.lock', 'frontend/src-tauri/gen/android/**/*.gradle*', 'frontend/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ matrix.variant.slug }}-${{ runner.os }}-
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        if: matrix.kind == 'android'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        background: true
+        if: matrix.kind == 'android'
+        with:
+          packages: platform-tools
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: ${{ matrix.platform == 'windows' && 'x86_64-pc-windows-msvc' || '' }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: frontend/src-tauri -> target
+          key: ${{ matrix.platform }}${{ matrix.variant.suffix }}
+          cache-on-failure: true
+          # Raised when the nightly profile below changes: an unchanged key would never save the new dependencies.
+          prefix-key: v1-rust
+          # Only nightly saves: a stable cache would hold stable's profile and replace the one every push uses.
+          save-if: ${{ inputs.channel == 'nightly' }}
+      # Nightlies trade some size for speed: the app and its link are compiled on every run, and the release profile
+      # (Cargo.toml: fat LTO, one codegen unit) optimizes the whole program again each time. Stable keeps that profile.
+      # After the Rust cache, whose key includes CARGO_*: stable still reuses nightly's downloads and build tools.
+      - name: Use the faster nightly profile
+        if: inputs.channel == 'nightly'
+        run: |
+          {
+            echo "CARGO_PROFILE_RELEASE_LTO=thin"
+            echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16"
+          } >> "$GITHUB_ENV"
+      - name: Cache cargo-xwin and Windows SDK
+        id: xwin-cache
+        if: matrix.platform == 'windows'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.cargo/bin/cargo-xwin
+            ~/.cache/cargo-xwin
+          key: xwin-${{ runner.os }}-${{ env.CARGO_XWIN_VERSION }}
+      - name: Install cargo-xwin
+        if: matrix.platform == 'windows' && steps.xwin-cache.outputs.cache-hit != 'true'
+        run: cargo install --locked cargo-xwin --version "$CARGO_XWIN_VERSION"
+      - name: Wait for the background preparation
+        wait-all:
+      - name: Build web assets and generated contracts
+        run: |
+          mkdir -p backend/static
+          bun turbo run build --filter frontend --env-mode=loose
+      - name: Build native app
+        run: python .github/scripts/build-native.py
+      - name: Upload installers and build metadata
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: app-${{ matrix.platform }}${{ matrix.variant.suffix }}
+          path: native-artifacts/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove signing files
+        if: always()
+        run: |
+          rm -f frontend/src-tauri/gen/android/keystore.properties "$RUNNER_TEMP/release.p12"

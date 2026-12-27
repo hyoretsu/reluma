@@ -1,0 +1,218 @@
+{
+	"common": {
+		"actions": {
+			"back": "Back",
+			"cancel": "Cancel",
+			"confirm": "Confirm",
+			"ok": "OK",
+			"search": "Buscar"
+		},
+		"app": {
+			"name": "Aufklärung - Revista de Filosofia"
+		},
+		"aufklarung": {
+			"about": {
+				"title": "Sobre a revista"
+			},
+			"admin": {
+				"issues": {
+					"title": "Edições"
+				},
+				"nav": {
+					"issues": "Edições",
+					"news": "Anúncios",
+					"stats": "Estatísticas",
+					"submissions": "Submissões",
+					"users": "Usuários"
+				},
+				"submissions": {
+					"title": "Submissões"
+				}
+			},
+			"breadcrumb": {
+				"archives": "Arquivos",
+				"home": "Início"
+			},
+			"contact": {
+				"title": "Contato"
+			},
+			"editorialTeam": {
+				"title": "Equipe Editorial"
+			},
+			"footer": {
+				"copyright": "©2014 Aufklärung®, doi:10.18012/ARF, e-ISSN 2318-9428, p-ISSN 2358-8470",
+				"email": "revistaaufklarung@hotmail.com",
+				"license": "CC BY Attribution 4.0 International",
+				"licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+				"location": "João Pessoa - PB, Brasil",
+				"registrations": "Registros e Indexações desta Revista:"
+			},
+			"form": {
+				"invalidEmail": "O e-mail inserido é inválido.",
+				"passwordMismatch": "As senhas não são iguais.",
+				"required": "Complete todos os campos obrigatórios."
+			},
+			"homepage": {
+				"currentIssue": "Edição Atual",
+				"readMore": "Saiba mais",
+				"welcome": "Bem-vindo!"
+			},
+			"indexCard": {
+				"download": "Deseja baixar uma cópia?",
+				"title": "Ficha Catalográfica"
+			},
+			"info": {
+				"title": "Informações"
+			},
+			"issues": {
+				"current": "Edição Atual",
+				"title": "Edições"
+			},
+			"login": {
+				"email": "E-mail",
+				"forgotPassword": "Esqueceu a senha?",
+				"noAccount": "Não é um usuário?",
+				"password": "Senha",
+				"registerLink": "Registre-se no site",
+				"submit": "Acesso",
+				"title": "Acesso"
+			},
+			"nav": {
+				"about": "Sobre",
+				"archives": "Arquivos",
+				"contact": "Contato",
+				"current": "Atual",
+				"editorialTeam": "Equipe Editorial",
+				"home": "Início",
+				"indexCard": "Ficha Catalográfica",
+				"info": "Informações",
+				"login": "Acesso",
+				"news": "Notícias",
+				"privacy": "Declaração de Privacidade",
+				"submissions": "Submissões"
+			},
+			"news": {
+				"readMore": "Saiba mais",
+				"title": "Notícias"
+			},
+			"privacy": {
+				"title": "Declaração de Privacidade"
+			},
+			"register": {
+				"email": "E-mail",
+				"name": "Nome",
+				"notificationAgreement": "Sim, eu gostaria de ser notificado de publicações e anúncios novos.",
+				"password": "Senha",
+				"privacyAgreement": "Sim, eu concordo em ter meus dados coletados e armazenados de acordo com a",
+				"repeatPassword": "Repetir senha",
+				"submit": "Cadastrar",
+				"surname": "Sobrenome",
+				"title": "Cadastro",
+				"universities": ["UFCG", "UFMG", "UFPA", "UFPB", "UFPE", "UFPI", "UFPR"],
+				"university": "Instituição/Afiliação"
+			},
+			"site": {
+				"description": "Revista de filosofia com acesso livre e revisão por pares.",
+				"name": "Aufklärung - Revista de Filosofia"
+			},
+			"submissions": {
+				"blindReview": "Avaliação por Pares Cega",
+				"blindReviewText": "Para assegurar a integridade da avaliação por pares cega, para submissões à revista, deve-se tomar todos os cuidados possíveis para não revelar a identidade de autores e avaliadores entre os mesmos durante o processo.",
+				"conditions": "Condições para submissão",
+				"conditionsText": "Como parte do processo de submissão, os autores são obrigados a verificar a conformidade da submissão em relação a todos os itens listados a seguir. As submissões que não estiverem de acordo com as normas serão devolvidas aos autores.",
+				"copyright": "Declaração de Direito Autoral",
+				"guidelines": "Diretrizes para Autores",
+				"newSubmission": "Fazer nova submissão",
+				"pendingSubmissions": "ver suas submissões pendentes",
+				"sections": "Seções aplicáveis para submissões",
+				"title": "Submissões"
+			}
+		},
+		"auth": {
+			"defaultUserName": "Demo user",
+			"errors": {
+				"invalidCredentials": "Use any email and a password with at least 6 characters."
+			}
+		},
+		"colorField": {
+			"area": "Saturation and brightness",
+			"areaValue": "Saturation {{saturation}}%, brightness {{brightness}}%",
+			"choose": "Choose a custom color",
+			"custom": "Custom color",
+			"hex": "Hexadecimal color",
+			"hue": "Hue"
+		},
+		"desktopUpdate": {
+			"available": "Version {{version}} is available.",
+			"error": "Could not update the app. Try again.",
+			"install": "Update and restart",
+			"installAndroid": "Update",
+			"installing": "Updating...",
+			"launching": "Updating to version {{version}}..."
+		},
+		"issue": {
+			"articles": "Artigos",
+			"editorial": "Editorial",
+			"pdf": "PDF"
+		},
+		"notFound": {
+			"subtitle": "Not Found",
+			"title": "Error 404"
+		},
+		"notifications": {
+			"close": "Close notification",
+			"networkError": "Unable to connect. Check your connection and try again.",
+			"timeout": "The operation took too long. Please try again."
+		},
+		"roles": {
+			"admin": "Administrator",
+			"user": "User"
+		},
+		"sidebar": {
+			"navigate": "Navegar"
+		},
+		"theme": {
+			"useDark": "Use dark theme",
+			"useLight": "Use light theme"
+		},
+		"ui": {
+			"close": "Close",
+			"confirm": "Confirm",
+			"confirmAction": "Confirm action?",
+			"create": "Create",
+			"datePlaceholder": "MM/DD/YYYY",
+			"dateRangePlaceholder": "MM/DD/YYYY - MM/DD/YYYY",
+			"done": "Completed.",
+			"exampleName": "Name",
+			"examplePlaceholder": "Example record",
+			"exampleTitle": "Background processing example",
+			"failed": "Operation failed.",
+			"loadMore": "Load more",
+			"noResults": "No results",
+			"notice": "Notice",
+			"numericPlaceholder": "1,000",
+			"ok": "OK",
+			"password": "New password",
+			"passwordPlaceholder": "At least 8 characters",
+			"processed": "Processed",
+			"processing": "Processing",
+			"register": "Create account",
+			"required": "Complete all required fields.",
+			"resetPassword": "Reset password",
+			"save": "Save",
+			"saved": "Saved.",
+			"screenActions": "Screen actions",
+			"search": "Search options",
+			"select": "Select an option",
+			"signInRequired": "Sign in to create examples.",
+			"verifyEmail": "Verify email"
+		},
+		"variantErrors": {
+			"DUPLICATE_VARIANT_SLUG": "A variant with this slug already exists.",
+			"FORBIDDEN": "Administrator access is required.",
+			"INVALID_VARIANT": "Check the variant configuration.",
+			"UNAUTHENTICATED": "Sign in to continue.",
+			"VARIANT_NOT_FOUND": "Variant not found."
+		}
+	}
+}

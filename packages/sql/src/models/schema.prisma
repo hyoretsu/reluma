@@ -1,0 +1,5 @@
+// Historical Prisma 7 model fixtures for contract-equivalence tests only.
+// Active schema: ../contract.prisma. No legacy generators are installed or run.
+datasource db {
+    provider = "postgresql"
+}

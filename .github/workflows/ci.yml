@@ -1,0 +1,75 @@
+name: CI
+
+# Pull requests and pushes to main. Nightly delivery runs in parallel in nightly.yml and waits for this workflow.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - docs/**
+      - plans/**
+      - observability/**
+      - .agents/**
+      - .claude/**
+      - .codex/**
+      - .serena/**
+
+permissions:
+  contents: read
+
+# A newer push supersedes any run still in progress for the same PR. Main runs are not cancelled so nightly.yml
+# can watch the exact commit, while intermediate pending runs collapse.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  detect:
+    name: Affected packages
+    # Planning only: the 1-vCPU runner costs a third of ubuntu-latest and is plenty here.
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tasks: ${{ steps.detect.outputs.tasks }}
+      tests: ${{ steps.detect.outputs.tests }}
+      build-packages: ${{ steps.detect.outputs.build-packages }}
+      frontend: ${{ steps.detect.outputs.frontend }}
+      variants: ${{ steps.detect.outputs.variants }}
+    steps:
+      - id: detect
+        uses: ./.github/actions/detect
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: ci.yml
+
+  checks:
+    name: CI
+    needs: detect
+    uses: ./.github/workflows/checks.yml
+    secrets:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    with:
+      tasks: ${{ needs.detect.outputs.tasks }}
+      tests: ${{ needs.detect.outputs.tests }}
+      build-packages: ${{ needs.detect.outputs.build-packages }}
+      frontend: ${{ needs.detect.outputs.frontend }}
+      variants: ${{ needs.detect.outputs.variants }}
+
+  # Read by fix-ci.yml on main failures.
+  report-failures:
+    name: Report failures
+    needs: checks
+    if: ${{ always() && needs.checks.result == 'failure' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: ./.github/actions/report-failures
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

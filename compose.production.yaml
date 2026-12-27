@@ -1,0 +1,48 @@
+# IMAGE_REPOSITORY (registry/owner/repository) and IMAGE_TAG select every image: `stable` (releases, default), `nightly` (every
+# main build), `X.Y.Z` or `sha-<commit>`. BACKEND_IMAGE / WORKER_IMAGE / FRONTEND_IMAGE override one service, to pin it by digest.
+# `.env` comes from `sops decrypt --output .env infra/compose/production.enc.env` (docs/development/secrets.md).
+name: template-production
+# Unprivileged, without capabilities, on a read-only root filesystem: only /tmp is writable.
+x-hardened: &hardened
+  init: true
+  user: "1000:1000"
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+x-runtime: &runtime
+  <<: *hardened
+  env_file: .env
+  restart: unless-stopped
+x-backend-image: &backend-image ${BACKEND_IMAGE:-${IMAGE_REPOSITORY:-ghcr.io/hyoretsu/aufklarung}_backend:${IMAGE_TAG:-stable}}
+x-after-migrate: &after-migrate
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+services:
+  migrate:
+    <<: *hardened
+    env_file: .env
+    image: *backend-image
+    restart: "no"
+    working_dir: /app/packages/sql
+    command: ["bun", "run", "migrate:deploy"]
+  api:
+    <<: [*runtime, *after-migrate]
+    image: *backend-image
+    ports: ["127.0.0.1:3333:3333"]
+    environment:
+      # The port is only reachable from this host, so every connection comes from its reverse proxy through the Docker gateway.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12,192.168.0.0/16,10.0.0.0/8}
+  # The worker image runs dist/worker.js (backend/Dockerfile.worker).
+  worker:
+    <<: [*runtime, *after-migrate]
+    image: ${WORKER_IMAGE:-${IMAGE_REPOSITORY:-ghcr.io/hyoretsu/aufklarung}_worker:${IMAGE_TAG:-stable}}
+  # No env_file: the web container serves public files and must never hold the backend's secrets.
+  frontend:
+    <<: *hardened
+    image: ${FRONTEND_IMAGE:-${IMAGE_REPOSITORY:-ghcr.io/hyoretsu/aufklarung}_frontend:${IMAGE_TAG:-stable}}
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./infra/compose/frontend-config.js:/public/config.js:ro

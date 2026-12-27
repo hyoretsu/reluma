@@ -1,0 +1,148 @@
+name: Infra
+
+# Pull requests touching infra/ or the Lambda sources: format, validate and plan (read-only). Pushes to main apply
+# staging; prod only applies after manual approval of the `infra-prod` environment. Never destroys.
+on:
+  pull_request:
+    paths:
+      [infra/cloud/**, backend/src/lambda/**, backend/scripts/export-lambda.ts, .github/workflows/infra.yml]
+  push:
+    branches: [main]
+    paths:
+      [infra/cloud/**, backend/src/lambda/**, backend/scripts/export-lambda.ts, .github/workflows/infra.yml]
+  workflow_dispatch:
+    inputs:
+      prod:
+        description: Also plan and apply prod (needs approval)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    # Fork pull requests get neither secrets nor an OIDC token, so there is nothing to decrypt, assume or plan against.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.event_name == 'pull_request' && 'infra-plan' || 'infra-staging' }}
+    env:
+      # Cloudflare provider (webhook domain): a token scoped by the bootstrap, and the zone and account it works on.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_base_domain: ${{ vars.BASE_DOMAIN }}
+      TF_VAR_cloudflare_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # R2 endpoint of the state bucket: every command that reads the state needs it, `tofu output` included.
+      AWS_ENDPOINT_URL_S3: ${{ vars.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - parallel:
+          - name: Load SOPS secrets
+            uses: ./.github/actions/sops-env
+            with:
+              environment: staging
+              age-key: ${{ secrets.SOPS_AGE_KEY_STAGING }}
+          - uses: ./.github/actions/setup-bun
+          - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
+            with:
+              tofu_version: 1.10.x
+      - parallel:
+          # Through Turbo so the SQL contract the export reads is produced first.
+          - run: bunx turbo run export --filter backend
+          - run: tofu fmt -check -recursive
+            working-directory: infra
+          - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+            with:
+              role-to-assume: ${{ vars.INFRA_ROLE_ARN }}
+              aws-region: ${{ vars.AWS_REGION }}
+      - name: Init
+        working-directory: infra/cloud/envs/staging
+        env:
+          STATE_BUCKET: ${{ vars.TOFU_STATE_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: >-
+          tofu init -backend-config="bucket=$STATE_BUCKET"
+          -backend-config="access_key=$R2_ACCESS_KEY_ID"
+          -backend-config="secret_key=$R2_SECRET_ACCESS_KEY"
+      - run: tofu validate
+        working-directory: infra/cloud/envs/staging
+      - name: Plan
+        working-directory: infra/cloud/envs/staging
+        env:
+          TF_VAR_alarm_topic_arns: ${{ env.ALARM_TOPIC_ARNS || '[]' }}
+          TF_VAR_webhook_secret: ${{ env.WEBHOOK_SECRET }}
+        run: tofu plan -input=false -out=staging.tfplan
+      - name: Apply
+        if: github.event_name != 'pull_request'
+        working-directory: infra/cloud/envs/staging
+        env:
+          TF_VAR_alarm_topic_arns: ${{ env.ALARM_TOPIC_ARNS || '[]' }}
+          TF_VAR_webhook_secret: ${{ env.WEBHOOK_SECRET }}
+        run: tofu apply -input=false staging.tfplan
+      - name: Summarize outputs
+        if: github.event_name != 'pull_request'
+        working-directory: infra/cloud/envs/staging
+        run: |
+          tofu output -json | jq -r '"### staging webhook edge\n\n- WEBHOOK_URL: `\(.webhook_url.value)` (register `<url>/<source>`)\n- WEBHOOK_QUEUE_URL: `\(.queue_url.value)`\n\nThe worker credentials stay in the state: `bun run infra:outputs` writes them to `tmp/infra/staging.env`."' >> "$GITHUB_STEP_SUMMARY"
+
+  prod:
+    if: github.event_name == 'workflow_dispatch' && inputs.prod
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Required reviewers on this environment are the approval gate.
+    environment: infra-prod
+    env:
+      # Cloudflare provider (webhook domain): a token scoped by the bootstrap, and the zone and account it works on.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_base_domain: ${{ vars.BASE_DOMAIN }}
+      TF_VAR_cloudflare_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # R2 endpoint of the state bucket: every command that reads the state needs it, `tofu output` included.
+      AWS_ENDPOINT_URL_S3: ${{ vars.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - parallel:
+          - name: Load SOPS secrets
+            uses: ./.github/actions/sops-env
+            with:
+              environment: prod
+              age-key: ${{ secrets.SOPS_AGE_KEY_PRODUCTION }}
+          - uses: ./.github/actions/setup-bun
+          - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
+            with:
+              tofu_version: 1.10.x
+      - parallel:
+          # Through Turbo so the SQL contract the export reads is produced first.
+          - run: bunx turbo run export --filter backend
+          - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+            with:
+              role-to-assume: ${{ vars.INFRA_ROLE_ARN }}
+              aws-region: ${{ vars.AWS_REGION }}
+      - name: Init
+        working-directory: infra/cloud/envs/prod
+        env:
+          STATE_BUCKET: ${{ vars.TOFU_STATE_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: >-
+          tofu init -backend-config="bucket=$STATE_BUCKET"
+          -backend-config="access_key=$R2_ACCESS_KEY_ID"
+          -backend-config="secret_key=$R2_SECRET_ACCESS_KEY"
+      - name: Plan and apply
+        working-directory: infra/cloud/envs/prod
+        env:
+          TF_VAR_alarm_topic_arns: ${{ env.ALARM_TOPIC_ARNS || '[]' }}
+          TF_VAR_webhook_secret: ${{ env.WEBHOOK_SECRET }}
+        run: |
+          tofu plan -input=false -out=prod.tfplan
+          tofu apply -input=false prod.tfplan
+      - name: Summarize outputs
+        working-directory: infra/cloud/envs/prod
+        run: |
+          tofu output -json | jq -r '"### prod webhook edge\n\n- WEBHOOK_URL: `\(.webhook_url.value)` (register `<url>/<source>`)\n- WEBHOOK_QUEUE_URL: `\(.queue_url.value)`\n\nThe worker credentials stay in the state: `bun run infra:outputs` writes them to `tmp/infra/prod.env`."' >> "$GITHUB_STEP_SUMMARY"
