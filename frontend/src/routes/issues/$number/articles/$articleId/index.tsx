@@ -1,192 +1,161 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { FaChevronLeft, FaRegFilePdf } from "react-icons/fa";
+import { FaRegFilePdf } from "react-icons/fa";
+import { LuArrowLeft, LuEye } from "react-icons/lu";
+import { formatIssueVolume } from "@/components/Issue/format-issue-volume";
 import CustomLink from "@/components/Link";
 import LocationInfo from "@/components/LocationInfo";
-import { Button } from "@/components/ui/Button";
-import { toast } from "@/lib/toast";
+import { Badge } from "@/components/ui/Badge";
+import { useGetIssuesByKeyArticlesByArticleId } from "@/lib/api/generated/api";
 
-interface ArticleEntry {
-	id: string;
-	issueNumber: string;
-	issueTitle: string;
-	section: "editorial" | "articles";
-	title: string;
-	author: string;
-	pages: string;
-}
-
-const catalog: Record<string, ArticleEntry> = {
-	"19:1": {
-		author: "Claudinei Aparecido de Freitas da Silva",
-		id: "1",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.7-10",
-		section: "editorial",
-		title: "Apresentação",
-	},
-	"19:2": {
-		author: "Luciano Donizetti da Silva",
-		id: "2",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.11-24",
-		section: "articles",
-		title: "Revolução estética - a livre invenção de espaços de liberdade",
-	},
-	"19:3": {
-		author: "Luiza Helena Hilgert",
-		id: "3",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.25-38",
-		section: "articles",
-		title: "Filosofia e literatura: em torno de A Náusea",
-	},
-	"19:4": {
-		author: "Marivania Cristina Bocca, Tiago Soares dos Santos",
-		id: "4",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.39-50",
-		section: "articles",
-		title: "Les Mouches: liberdade situada e reflexividades em Jean-Paul Sartre",
-	},
-	"19:5": {
-		author: "Renato Santos",
-		id: "5",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.51-64",
-		section: "articles",
-		title: "A experiência do non-sens em Roquentin: A Náusea sob as lentes da psicanálise",
-	},
-	"19:6": {
-		author: "Lucas Rodrigues da Fonseca Lopes",
-		id: "6",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.65-76",
-		section: "articles",
-		title: "O caráter nadificador da consciência imaginante",
-	},
-	"19:7": {
-		author: "Daniela Ribeiro Schneider",
-		id: "7",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.77-92",
-		section: "articles",
-		title: "A Fenomenologia de Heidegger e Sartre em suas diferenças",
-	},
-	"19:8": {
-		author: "Cristiane Picinini",
-		id: "8",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.93-102",
-		section: "articles",
-		title: "Literatura e Humanismo: Fenômenos éticos no confronto entre Sartre e Dostoiévski",
-	},
-	"19:9": {
-		author: "Camila Pacheco Gomes",
-		id: "9",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.103-114",
-		section: "articles",
-		title: "O fenômeno da angústia: interfaces entre Graciliano Ramos e Sartre",
-	},
-	"19:10": {
-		author: "Georges Daniel Janja Bloc Boris, Daniel Marcio Pereira Melo",
-		id: "10",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.115-126",
-		section: "articles",
-		title: "A estética do movimento: uma leitura sartriana da psicoterapia a partir da arte de Alberto Giacometti",
-	},
-	"19:11": {
-		author: "Gerardo Miguel Nieves-Loja",
-		id: "11",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.127-136",
-		section: "articles",
-		title: "El existencialismo de Sartre, orígenes y contextos: una lectura a partir de Hannah Arendt",
-	},
-	"19:12": {
-		author: "Claudinei Aparecido de Freitas da Silva",
-		id: "12",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.137-150",
-		section: "articles",
-		title: "Aportes clínicos sartrianos III: método progressivo-regressivo",
-	},
-	"19:13": {
-		author: "Libanio Cardoso",
-		id: "13",
-		issueNumber: "19",
-		issueTitle: "v. 7 n. Especial (2020): Dossiê Sartre",
-		pages: "p.153-168",
-		section: "articles",
-		title: "O tempo em Heidegger e Thomas Mann",
-	},
-};
-
-const ArticlePage = () => {
-	const { t } = useTranslation();
+const ArticleDetailRoute = () => {
 	const { articleId, number } = Route.useParams();
-	const article = catalog[`${number}:${articleId}`];
-	document.title = article.title;
+	const { t } = useTranslation();
+	const { data, isError, isPending } = useGetIssuesByKeyArticlesByArticleId({
+		path: { articleId, key: number },
+	});
+
+	if (isPending) {
+		return (
+			<>
+				<LocationInfo>{t("aufklarung.issues.title")}</LocationInfo>
+				<section className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+					<div className="bg-muted h-5 w-40 animate-pulse rounded" />
+					<div className="bg-muted h-8 w-3/4 animate-pulse rounded" />
+					<div className="bg-muted h-4 w-1/2 animate-pulse rounded" />
+					<div className="bg-muted h-32 w-full animate-pulse rounded" />
+				</section>
+			</>
+		);
+	}
+
+	if (isError || !data) {
+		return (
+			<>
+				<LocationInfo>{t("aufklarung.issues.title")}</LocationInfo>
+				<section className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+					<p className="text-muted-foreground text-sm">{t("issue.article.notFound")}</p>
+					<CustomLink
+						className="text-brand-accent hover:text-brand-secondary inline-flex items-center gap-1.5 text-sm font-medium"
+						href={`/issues/${number}`}
+					>
+						<LuArrowLeft className="h-4 w-4" />
+						{t("issue.article.backToIssue")}
+					</CustomLink>
+				</section>
+			</>
+		);
+	}
+
+	const volumeLabel = formatIssueVolume({
+		issueLabel: data.issue.issueLabel,
+		volume: Number(data.issue.volume),
+		year: Number(data.issue.year),
+	});
+	document.title = `${data.title} - ${t("app.name")}`;
 
 	return (
 		<>
-			<LocationInfo>{article.title}</LocationInfo>
-			<article className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-				<CustomLink
-					className="text-brand-accent hover:text-brand-secondary inline-flex items-center text-sm font-semibold"
-					href={`/issues/${article.issueNumber}`}
-				>
-					<FaChevronLeft className="mr-1" />
-					{t("aufklarung.article.backToIssue")}
-				</CustomLink>
+			<LocationInfo>
+				{volumeLabel}: {data.issue.title}
+			</LocationInfo>
+			<article className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<CustomLink
+						className="text-brand-accent hover:text-brand-secondary inline-flex items-center gap-1.5 text-sm font-medium"
+						href={`/issues/${data.issue.number}`}
+					>
+						<LuArrowLeft className="h-4 w-4" />
+						{t("issue.article.backToIssue")}
+					</CustomLink>
+					<Badge variant="secondary">
+						{t(`issue.section.${data.section}`, { defaultValue: data.section })}
+					</Badge>
+				</div>
 
-				<header className="border-brand-border space-y-2 border-b pb-4">
-					<span className="text-brand-muted-foreground text-xs font-semibold uppercase">
-						{t(`issue.${article.section}`)}
-					</span>
-					<h1 className="text-brand-accent text-2xl font-bold [font-variant:small-caps]">
-						{article.title}
-					</h1>
-					<p className="text-sm font-medium">{article.author}</p>
-					<div className="text-brand-muted-foreground flex flex-wrap gap-4 text-xs">
-						<span>
-							<strong>{t("aufklarung.article.issueLabel")}:</strong> {article.issueTitle}
+				<header className="border-brand-border space-y-3 border-b pb-5">
+					<h1 className="text-2xl font-bold tracking-tight md:text-3xl">{data.title}</h1>
+					<p className="text-muted-foreground text-sm font-medium">{data.authors.join(", ")}</p>
+
+					<div className="text-muted-foreground flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+						{data.pages ? (
+							<span>
+								<strong>{t("issue.article.pages")}:</strong> {data.pages}
+							</span>
+						) : null}
+						{data.doi ? (
+							<span>
+								<strong>{t("issue.article.doi")}:</strong>{" "}
+								<a
+									className="text-brand-accent hover:underline"
+									href={`https://doi.org/${data.doi}`}
+									rel="noopener noreferrer"
+									target="_blank"
+								>
+									{data.doi}
+								</a>
+							</span>
+						) : null}
+						<span className="inline-flex items-center gap-1">
+							<LuEye className="h-3.5 w-3.5" />
+							{t("issue.article.views")}: {data.views}
 						</span>
-						<span>
-							<strong>{t("aufklarung.article.pages")}:</strong> {article.pages}
-						</span>
+					</div>
+
+					<div className="pt-2">
+						{data.pdfUrl ? (
+							<a
+								className="bg-brand-secondary hover:bg-brand-accent inline-flex cursor-pointer items-center rounded-md px-4 py-2 text-sm font-medium text-white"
+								href={data.pdfUrl}
+								rel="noopener noreferrer"
+								target="_blank"
+							>
+								<FaRegFilePdf className="mr-1.5" />
+								{t("issue.article.downloadPdf")}
+							</a>
+						) : (
+							<span className="text-muted-foreground text-xs">
+								{t("issue.article.pdfUnavailable")}
+							</span>
+						)}
 					</div>
 				</header>
 
-				<div className="flex flex-wrap gap-3">
-					<Button onClick={() => toast.info(t("aufklarung.article.pdfUnavailable"))} type="button">
-						<FaRegFilePdf className="mr-2" />
-						{t("aufklarung.article.downloadPdf")}
-					</Button>
-				</div>
+				{data.abstract ? (
+					<section className="space-y-2">
+						<h2 className="text-lg font-semibold">{t("issue.article.abstract")}</h2>
+						<p className="text-foreground/90 text-sm leading-relaxed whitespace-pre-line">
+							{data.abstract}
+						</p>
+					</section>
+				) : null}
+
+				{data.keywords.length > 0 ? (
+					<section className="space-y-2">
+						<h2 className="text-sm font-semibold">{t("issue.article.keywords")}</h2>
+						<div className="flex flex-wrap gap-2">
+							{data.keywords.map(keyword => (
+								<Badge key={keyword} variant="outline">
+									{keyword}
+								</Badge>
+							))}
+						</div>
+					</section>
+				) : null}
+
+				{data.fullText ? (
+					<section className="border-brand-border space-y-2 border-t pt-5">
+						<h2 className="text-lg font-semibold">{t("issue.article.fullText")}</h2>
+						<div className="text-foreground/90 text-sm leading-relaxed whitespace-pre-line">
+							{data.fullText}
+						</div>
+					</section>
+				) : null}
 			</article>
 		</>
 	);
 };
 
 export const Route = createFileRoute("/issues/$number/articles/$articleId/")({
-	component: ArticlePage,
-	loader: ({ params }) => {
-		const key = `${params.number}:${params.articleId}`;
-		if (!Object.hasOwn(catalog, key)) throw notFound();
-	},
+	component: ArticleDetailRoute,
 });

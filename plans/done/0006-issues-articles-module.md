@@ -292,15 +292,15 @@ Run via: `bun run --filter backend test:integration`
 
 ### Epic 3 — OpenAPI Export & Frontend SDK (`backend` + `frontend`)
 
-- [ ] Run `bun run --filter backend export` to update `backend/out/openapi.json`.
-- [ ] Run `bun run --filter frontend generate` to regenerate Kubb SDK hooks/clients.
-- [ ] Commit Epic 3 changes (good point to clear conversation).
+- [x] Run `bun run --filter backend export` to update `backend/out/openapi.json`.
+- [x] Run `bun run --filter frontend generate` to regenerate Kubb SDK hooks/clients.
+- [x] Commit Epic 3 changes (good point to clear conversation).
 
 ### Epic 4 — Public & Admin Frontend Integration (`frontend`)
 
-- [ ] Add all new i18n keys (including `ArticleSection` enum and error codes) to `frontend/src/i18n/locales/en-US.json`.
-- [ ] Wire `/issues`, `/issues/current`, `/issues/$number`, and `frontend/src/components/Issue/` to the generated SDK.
-- [ ] Create `/issues/$number/articles/$articleId` route (`tanstack-route-files`).
-- [ ] Implement `/admin/issues` CRUD UI for issues and articles.
-- [ ] Run `ui-screenshot-validation` at desktop and mobile widths on all affected routes.
-- [ ] Commit Epic 4 changes and move this plan to `plans/done/0006-issues-articles-module.md`.
+- [x] Add all new i18n keys (including `ArticleSection` enum and error codes) to `frontend/src/i18n/locales/en-US.json`.
+- [x] Wire `/issues`, `/issues/current`, `/issues/$number`, and `frontend/src/components/Issue/` to the generated SDK.
+- [x] Create `/issues/$number/articles/$articleId` route (`tanstack-route-files`).
+- [x] Implement `/admin/issues` CRUD UI for issues and articles.
+- [ ] Pending developer validation: run `ui-screenshot-validation` at desktop and mobile widths on all affected routes against a running local dev stack.
+- [x] Commit Epic 4 changes and move this plan to `plans/done/0006-issues-articles-module.md`.

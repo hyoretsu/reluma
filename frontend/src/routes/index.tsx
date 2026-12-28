@@ -5,6 +5,7 @@ import Issue from "@/components/Issue";
 import CustomLink from "@/components/Link";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useGetNews } from "@/lib/api";
+import { useGetIssuesCurrent } from "@/lib/api/generated/api";
 
 function formatDate(iso: string | null | undefined) {
 	return iso ? iso.slice(0, 10) : "";
@@ -13,6 +14,7 @@ function formatDate(iso: string | null | undefined) {
 const Homepage = () => {
 	const { t } = useTranslation();
 	document.title = t("aufklarung.site.name");
+	const { data: currentIssue } = useGetIssuesCurrent();
 
 	const featuredQuery = useGetNews({ query: { featured: true, limit: 1, page: 1 } });
 	const featuredItem = featuredQuery.data?.items[0];
@@ -88,7 +90,7 @@ const Homepage = () => {
 			<h3 className="text-brand-accent mt-8 mb-2 text-[1.4em] font-semibold [font-variant:small-caps]">
 				{t("aufklarung.homepage.currentIssue")}
 			</h3>
-			<Issue />
+			{currentIssue ? <Issue issue={currentIssue} /> : null}
 		</section>
 	);
 };
