@@ -241,10 +241,10 @@ Run via the disposable test runner (`bun --filter backend run test:integration` 
 
 ### Epic 1 — Database Schema & Migration
 
-- [ ] Add `News` model, constraints, indexes, and `User.news` relation to `packages/sql/src/contract.prisma`.
-- [ ] Run `bun --filter sql run export` to emit Prisma contract and TypeBox schemas.
-- [ ] Plan and verify migration (`bun --filter sql run migrate`, `bun --filter sql run migration:check`) and apply to local dev DB.
-- [ ] Add idempotent seed for the 24 historical Aufklärung announcements in `packages/sql/src/seed/`.
+- [x] Add `News` model, constraints, indexes, and `User.news` relation to `packages/sql/src/contract.prisma`.
+- [x] Run `bun --filter sql run export` to emit Prisma contract and TypeBox schemas.
+- [x] Plan and verify migration (`bun --filter sql run migrate`, `bun --filter sql run migration:check`) and apply to local dev DB.
+- [x] Add idempotent seed for the 24 historical Aufklärung announcements in `packages/sql/src/seed/`.
 
 ### Epic 2 — Backend News Module
 

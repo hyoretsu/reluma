@@ -1,0 +1,277 @@
+[
+	{
+		"execute": [
+			{
+				"description": "create table \"News\"",
+				"params": [],
+				"sql": "CREATE TABLE \"public\".\"News\" (\n  \"authorId\" text,\n  \"body\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"featured\" bool DEFAULT false NOT NULL,\n  \"id\" text NOT NULL,\n  \"number\" int4 NOT NULL,\n  \"pinned\" bool DEFAULT false NOT NULL,\n  \"publishedAt\" timestamp(3),\n  \"slug\" text,\n  \"status\" text DEFAULT 'draft' NOT NULL,\n  \"summary\" text,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"News_number_check\" CHECK ((number > 0)),\n  CONSTRAINT \"News_status_check\" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text])))\n)"
+			}
+		],
+		"id": "table.News",
+		"label": "Create table \"News\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify table \"News\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "table \"News\""
+				},
+				"params": ["\"public\".\"News\"", "r", "p"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure table \"News\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"News\""
+				},
+				"params": ["\"public\".\"News\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"summary": "Creates table \"News\"",
+		"target": {
+			"details": {
+				"name": "News",
+				"objectType": "table",
+				"schema": "public"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"News_authorId_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"News_authorId_idx\" ON \"public\".\"News\" (\"authorId\")"
+			}
+		],
+		"id": "index.News.News_authorId_idx",
+		"label": "Create index \"News_authorId_idx\" on \"News\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"News_authorId_idx\" exists on \"News\" with the planned definition",
+				"params": [
+					"\"public\".\"News_authorId_idx\"",
+					"i",
+					"I",
+					"\"public\".\"News\"",
+					"btree",
+					"[\"authorId\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"News_authorId_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"News_authorId_idx\""
+				},
+				"params": ["\"public\".\"News_authorId_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "News_authorId_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "News"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"News_number_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"News_number_key\" ON \"public\".\"News\" (\"number\")"
+			}
+		],
+		"id": "index.News.News_number_key",
+		"label": "Create index \"News_number_key\" on \"News\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"News_number_key\" exists on \"News\" with the planned definition",
+				"params": [
+					"\"public\".\"News_number_key\"",
+					"i",
+					"I",
+					"\"public\".\"News\"",
+					"btree",
+					"[\"number\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"News_number_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"News_number_key\""
+				},
+				"params": ["\"public\".\"News_number_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "News_number_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "News"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"News_public_feed_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"News_public_feed_idx\" ON \"public\".\"News\" (\"status\", \"pinned\", \"publishedAt\", \"number\")"
+			}
+		],
+		"id": "index.News.News_public_feed_idx",
+		"label": "Create index \"News_public_feed_idx\" on \"News\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"News_public_feed_idx\" exists on \"News\" with the planned definition",
+				"params": [
+					"\"public\".\"News_public_feed_idx\"",
+					"i",
+					"I",
+					"\"public\".\"News\"",
+					"btree",
+					"[\"status\",\"pinned\",\"publishedAt\",\"number\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"News_public_feed_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"News_public_feed_idx\""
+				},
+				"params": ["\"public\".\"News_public_feed_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "News_public_feed_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "News"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"News_slug_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"News_slug_key\" ON \"public\".\"News\" (\"slug\")"
+			}
+		],
+		"id": "index.News.News_slug_key",
+		"label": "Create index \"News_slug_key\" on \"News\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"News_slug_key\" exists on \"News\" with the planned definition",
+				"params": [
+					"\"public\".\"News_slug_key\"",
+					"i",
+					"I",
+					"\"public\".\"News\"",
+					"btree",
+					"[\"slug\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"News_slug_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"News_slug_key\""
+				},
+				"params": ["\"public\".\"News_slug_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "News_slug_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "News"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"News_authorId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"News\"\nADD CONSTRAINT \"News_authorId_fkey\"\nFOREIGN KEY (\"authorId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.News.News_authorId_fkey",
+		"label": "Add foreign key \"News_authorId_fkey\" on \"News\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"News_authorId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"News_authorId_fkey",
+					"public",
+					"\"public\".\"News\"",
+					"f",
+					"[\"authorId\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"n",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"News_authorId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"News_authorId_fkey\" on \"News\""
+				},
+				"params": ["News_authorId_fkey", "public", "\"public\".\"News\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "News_authorId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "News"
+			},
+			"id": "postgres"
+		}
+	}
+]
