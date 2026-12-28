@@ -36,7 +36,7 @@
 				"fullscreen": false,
 				"height": 720,
 				"resizable": true,
-				"title": "Example",
+				"title": "Aufklärung - Revista de Filosofia",
 				"width": 1280
 			}
 		],
@@ -72,6 +72,6 @@
 			}
 		}
 	},
-	"productName": "Example",
+	"productName": "Aufklärung",
 	"version": "1.0.0"
 }
