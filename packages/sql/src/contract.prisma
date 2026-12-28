@@ -50,6 +50,7 @@ model User {
     updatedAt     TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
 
     accounts Account[]
+    news     News[]
     sessions Session[]
 
     @@map("user")
@@ -116,6 +117,31 @@ model Variant {
     nativePackageId String?
     createdAt TimestampJsDate(3) @default(now())
     updatedAt TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
+}
+
+model News {
+    @@check(expression: sql`(status = ANY (ARRAY['draft'::text, 'published'::text]))`, map: "News_status_check")
+    @@check(expression: sql`(number > 0)`, map: "News_number_check")
+    id          String             @id @onCreate(uuid(4))
+    number      Int
+    @@index([number], unique: true, map: "News_number_key")
+    slug        String?
+    @@index([slug], unique: true, map: "News_slug_key")
+    title       String
+    summary     String?
+    body        String
+    status      String             @default("draft")
+    pinned      Boolean            @default(false)
+    featured    Boolean            @default(false)
+    publishedAt TimestampJsDate(3)?
+    authorId    String?
+    createdAt   TimestampJsDate(3) @default(now())
+    updatedAt   TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
+
+    author User? @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+
+    @@index([status, pinned, publishedAt, number], map: "News_public_feed_idx")
+    @@index([authorId], map: "News_authorId_idx")
 }
 
 }

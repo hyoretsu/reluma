@@ -241,26 +241,26 @@ Run via the disposable test runner (`bun --filter backend run test:integration` 
 
 ### Epic 1 — Database Schema & Migration
 
-- [ ] Add `News` model, constraints, indexes, and `User.news` relation to `packages/sql/src/contract.prisma`.
-- [ ] Run `bun --filter sql run export` to emit Prisma contract and TypeBox schemas.
-- [ ] Plan and verify migration (`bun --filter sql run migrate`, `bun --filter sql run migration:check`) and apply to local dev DB.
-- [ ] Add idempotent seed for the 24 historical Aufklärung announcements in `packages/sql/src/seed/`.
+- [x] Add `News` model, constraints, indexes, and `User.news` relation to `packages/sql/src/contract.prisma`.
+- [x] Run `bun --filter sql run export` to emit Prisma contract and TypeBox schemas.
+- [x] Plan and verify migration (`bun --filter sql run migrate`, `bun --filter sql run migration:check`) and apply to local dev DB.
+- [x] Add idempotent seed for the 24 historical Aufklärung announcements in `packages/sql/src/seed/`.
 
 ### Epic 2 — Backend News Module
 
-- [ ] Add TypeBox DTOs in `backend/src/modules/news/dtos/index.ts`.
-- [ ] Implement `NewsRepository` in `backend/src/modules/news/repositories/NewsRepository.ts` and register it in `backend/src/shared/repositories/index.ts` and `backend/src/shared/repositories/prisma/index.ts`.
-- [ ] Implement `ManageNews` use case with Redis caching and `afterCommit` invalidation in `backend/src/modules/news/useCases/ManageNews.ts`.
-- [ ] Implement `NewsController` (public + admin routes) in `backend/src/modules/news/infra/elysia/NewsController.ts` and mount it in `backend/src/server.ts`.
+- [x] Add TypeBox DTOs in `backend/src/modules/news/dtos/index.ts`.
+- [x] Implement `NewsRepository` in `backend/src/modules/news/repositories/NewsRepository.ts` and register it in `backend/src/shared/repositories/index.ts` and `backend/src/shared/repositories/prisma/index.ts`.
+- [x] Implement `ManageNews` use case with Redis caching and `afterCommit` invalidation in `backend/src/modules/news/useCases/ManageNews.ts`.
+- [x] Implement `NewsController` (public + admin routes) in `backend/src/modules/news/infra/elysia/NewsController.ts` and mount it in `backend/src/server.ts`.
 
 ### Epic 3 — OpenAPI, SDK & Integration Tests
 
-- [ ] Export OpenAPI spec (`bun --filter backend run export`) and regenerate Kubb SDK (`bun --filter frontend run generate`).
+- [x] Export OpenAPI spec (`bun --filter backend run export`) and regenerate Kubb SDK (`bun --filter frontend run generate`).
 - [ ] Write and run `backend/tests/news.integration.test.ts` through the disposable test runner (`bun --filter backend run test:integration`).
 
 ### Epic 4 — Frontend Integration & Admin UI
 
-- [ ] Add synchronized i18n keys (`news.status.*`, `aufklarung.admin.news.*`) to all locale files in `frontend/src/i18n/locales/`.
-- [ ] Wire `/` (`frontend/src/routes/index.tsx`), `/news` (`frontend/src/routes/news/index.tsx`), and `/news/$number` (`frontend/src/routes/news/$number/index.tsx`) to the generated SDK hooks and remove hardcoded news data.
-- [ ] Build `/admin/news` (`frontend/src/routes/admin/news/index.tsx`) for creating, editing, publishing/unpublishing, pinning/featuring, and deleting announcements.
-- [ ] Validate UI at desktop and mobile widths (`ui-screenshot-validation`) and run affected build/type-check before integrating.
+- [x] Add synchronized i18n keys (`news.status.*`, `aufklarung.admin.news.*`) to all locale files in `frontend/src/i18n/locales/`.
+- [x] Wire `/` (`frontend/src/routes/index.tsx`), `/news` (`frontend/src/routes/news/index.tsx`), and `/news/$number` (`frontend/src/routes/news/$number/index.tsx`) to the generated SDK hooks and remove hardcoded news data.
+- [x] Build `/admin/news` (`frontend/src/routes/admin/news/index.tsx`) for creating, editing, publishing/unpublishing, pinning/featuring, and deleting announcements.
+- [x] Validate UI at desktop and mobile widths (`ui-screenshot-validation`) and run affected build/type-check before integrating.
