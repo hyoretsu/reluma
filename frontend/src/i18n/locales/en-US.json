@@ -25,9 +25,45 @@
 					"submissions": "Submissões",
 					"users": "Usuários"
 				},
+				"news": {
+					"columnDate": "Data",
+					"columnStatus": "Status",
+					"columnTitle": "Título",
+					"empty": "Nenhum anúncio encontrado.",
+					"searchPlaceholder": "Buscar anúncios...",
+					"statusDraft": "Rascunho",
+					"statusPublished": "Publicado",
+					"title": "Anúncios"
+				},
+				"stats": {
+					"articles": "Artigos",
+					"issues": "Edições",
+					"news": "Anúncios",
+					"submissions": "Submissões",
+					"subtitle": "Resumo editorial da revista.",
+					"title": "Estatísticas"
+				},
 				"submissions": {
 					"title": "Submissões"
+				},
+				"users": {
+					"allRoles": "Todos os papéis",
+					"columnCreatedAt": "Cadastro",
+					"columnEmail": "E-mail",
+					"columnName": "Nome",
+					"columnRole": "Papel",
+					"empty": "Nenhum usuário encontrado.",
+					"roleFilter": "Papel",
+					"searchPlaceholder": "Buscar por nome ou e-mail...",
+					"title": "Usuários"
 				}
+			},
+			"article": {
+				"backToIssue": "Voltar à edição",
+				"downloadPdf": "Baixar PDF",
+				"issueLabel": "Edição",
+				"pages": "Páginas",
+				"pdfUnavailable": "O arquivo PDF ainda não está disponível para este artigo."
 			},
 			"breadcrumb": {
 				"archives": "Arquivos",
@@ -46,6 +82,14 @@
 				"licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
 				"location": "João Pessoa - PB, Brasil",
 				"registrations": "Registros e Indexações desta Revista:"
+			},
+			"forgotPassword": {
+				"backToLogin": "Voltar ao acesso",
+				"description": "Informe seu e-mail para receber um link de redefinição de senha.",
+				"email": "E-mail",
+				"sent": "Se o e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.",
+				"submit": "Enviar link",
+				"title": "Recuperar senha"
 			},
 			"form": {
 				"invalidEmail": "O e-mail inserido é inválido.",
@@ -126,6 +170,12 @@
 				"pendingSubmissions": "ver suas submissões pendentes",
 				"sections": "Seções aplicáveis para submissões",
 				"title": "Submissões"
+			},
+			"welcome": {
+				"currentIssueLink": "Ver edição atual",
+				"description": "Bem-vindo ao portal editorial da Aufklärung — Revista de Filosofia (UFPB), periódico de acesso livre e revisão por pares dedicado à pesquisa filosófica.",
+				"submissionsLink": "Diretrizes para submissão",
+				"title": "Bem-vindo!"
 			}
 		},
 		"auth": {

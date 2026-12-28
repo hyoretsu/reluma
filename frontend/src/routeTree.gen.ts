@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WelcomeIndexRouteImport } from './routes/welcome/index'
 import { Route as SubmissionsIndexRouteImport } from './routes/submissions/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
 import { Route as PrivacyIndexRouteImport } from './routes/privacy/index'
@@ -18,6 +19,7 @@ import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as IssuesIndexRouteImport } from './routes/issues/index'
 import { Route as InfoIndexRouteImport } from './routes/info/index'
 import { Route as Index_cardIndexRouteImport } from './routes/index_card/index'
+import { Route as Forgot_passwordIndexRouteImport } from './routes/forgot_password/index'
 import { Route as Editorial_teamIndexRouteImport } from './routes/editorial_team/index'
 import { Route as ContactIndexRouteImport } from './routes/contact/index'
 import { Route as AboutIndexRouteImport } from './routes/about/index'
@@ -27,12 +29,21 @@ import { Route as IssuesCurrentIndexRouteImport } from './routes/issues/current/
 import { Route as IssuesNumberIndexRouteImport } from './routes/issues/$number/index'
 import { Route as AuthVerifyEmailIndexRouteImport } from './routes/auth/verify-email/index'
 import { Route as AuthResetPasswordIndexRouteImport } from './routes/auth/reset-password/index'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
 import { Route as AdminSubmissionsIndexRouteImport } from './routes/admin/submissions/index'
+import { Route as AdminStatsIndexRouteImport } from './routes/admin/stats/index'
+import { Route as AdminNewsIndexRouteImport } from './routes/admin/news/index'
 import { Route as AdminIssuesIndexRouteImport } from './routes/admin/issues/index'
+import { Route as IssuesNumberArticlesArticleIdIndexRouteImport } from './routes/issues/$number/articles/$articleId/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeIndexRoute = WelcomeIndexRouteImport.update({
+  id: '/welcome/',
+  path: '/welcome/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubmissionsIndexRoute = SubmissionsIndexRouteImport.update({
@@ -73,6 +84,11 @@ const InfoIndexRoute = InfoIndexRouteImport.update({
 const Index_cardIndexRoute = Index_cardIndexRouteImport.update({
   id: '/index_card/',
   path: '/index_card/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Forgot_passwordIndexRoute = Forgot_passwordIndexRouteImport.update({
+  id: '/forgot_password/',
+  path: '/forgot_password/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Editorial_teamIndexRoute = Editorial_teamIndexRouteImport.update({
@@ -121,9 +137,24 @@ const AuthResetPasswordIndexRoute = AuthResetPasswordIndexRouteImport.update({
   path: '/auth/reset-password/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/admin/users/',
+  path: '/admin/users/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSubmissionsIndexRoute = AdminSubmissionsIndexRouteImport.update({
   id: '/admin/submissions/',
   path: '/admin/submissions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminStatsIndexRoute = AdminStatsIndexRouteImport.update({
+  id: '/admin/stats/',
+  path: '/admin/stats/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminNewsIndexRoute = AdminNewsIndexRouteImport.update({
+  id: '/admin/news/',
+  path: '/admin/news/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIssuesIndexRoute = AdminIssuesIndexRouteImport.update({
@@ -131,12 +162,19 @@ const AdminIssuesIndexRoute = AdminIssuesIndexRouteImport.update({
   path: '/admin/issues/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IssuesNumberArticlesArticleIdIndexRoute =
+  IssuesNumberArticlesArticleIdIndexRouteImport.update({
+    id: '/issues/$number/articles/$articleId/',
+    path: '/issues/$number/articles/$articleId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about/': typeof AboutIndexRoute
   '/contact/': typeof ContactIndexRoute
   '/editorial_team/': typeof Editorial_teamIndexRoute
+  '/forgot_password/': typeof Forgot_passwordIndexRoute
   '/index_card/': typeof Index_cardIndexRoute
   '/info/': typeof InfoIndexRoute
   '/issues/': typeof IssuesIndexRoute
@@ -145,20 +183,26 @@ export interface FileRoutesByFullPath {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/submissions/': typeof SubmissionsIndexRoute
+  '/welcome/': typeof WelcomeIndexRoute
   '/admin/issues/': typeof AdminIssuesIndexRoute
+  '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/stats/': typeof AdminStatsIndexRoute
   '/admin/submissions/': typeof AdminSubmissionsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/auth/reset-password/': typeof AuthResetPasswordIndexRoute
   '/auth/verify-email/': typeof AuthVerifyEmailIndexRoute
   '/issues/$number/': typeof IssuesNumberIndexRoute
   '/issues/current/': typeof IssuesCurrentIndexRoute
   '/news/$number/': typeof NewsNumberIndexRoute
   '/submissions/blind_review/': typeof SubmissionsBlind_reviewIndexRoute
+  '/issues/$number/articles/$articleId/': typeof IssuesNumberArticlesArticleIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutIndexRoute
   '/contact': typeof ContactIndexRoute
   '/editorial_team': typeof Editorial_teamIndexRoute
+  '/forgot_password': typeof Forgot_passwordIndexRoute
   '/index_card': typeof Index_cardIndexRoute
   '/info': typeof InfoIndexRoute
   '/issues': typeof IssuesIndexRoute
@@ -167,14 +211,19 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
   '/submissions': typeof SubmissionsIndexRoute
+  '/welcome': typeof WelcomeIndexRoute
   '/admin/issues': typeof AdminIssuesIndexRoute
+  '/admin/news': typeof AdminNewsIndexRoute
+  '/admin/stats': typeof AdminStatsIndexRoute
   '/admin/submissions': typeof AdminSubmissionsIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
   '/auth/reset-password': typeof AuthResetPasswordIndexRoute
   '/auth/verify-email': typeof AuthVerifyEmailIndexRoute
   '/issues/$number': typeof IssuesNumberIndexRoute
   '/issues/current': typeof IssuesCurrentIndexRoute
   '/news/$number': typeof NewsNumberIndexRoute
   '/submissions/blind_review': typeof SubmissionsBlind_reviewIndexRoute
+  '/issues/$number/articles/$articleId': typeof IssuesNumberArticlesArticleIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -182,6 +231,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexRoute
   '/contact/': typeof ContactIndexRoute
   '/editorial_team/': typeof Editorial_teamIndexRoute
+  '/forgot_password/': typeof Forgot_passwordIndexRoute
   '/index_card/': typeof Index_cardIndexRoute
   '/info/': typeof InfoIndexRoute
   '/issues/': typeof IssuesIndexRoute
@@ -190,14 +240,19 @@ export interface FileRoutesById {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/submissions/': typeof SubmissionsIndexRoute
+  '/welcome/': typeof WelcomeIndexRoute
   '/admin/issues/': typeof AdminIssuesIndexRoute
+  '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/stats/': typeof AdminStatsIndexRoute
   '/admin/submissions/': typeof AdminSubmissionsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/auth/reset-password/': typeof AuthResetPasswordIndexRoute
   '/auth/verify-email/': typeof AuthVerifyEmailIndexRoute
   '/issues/$number/': typeof IssuesNumberIndexRoute
   '/issues/current/': typeof IssuesCurrentIndexRoute
   '/news/$number/': typeof NewsNumberIndexRoute
   '/submissions/blind_review/': typeof SubmissionsBlind_reviewIndexRoute
+  '/issues/$number/articles/$articleId/': typeof IssuesNumberArticlesArticleIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -206,6 +261,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/contact/'
     | '/editorial_team/'
+    | '/forgot_password/'
     | '/index_card/'
     | '/info/'
     | '/issues/'
@@ -214,20 +270,26 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/submissions/'
+    | '/welcome/'
     | '/admin/issues/'
+    | '/admin/news/'
+    | '/admin/stats/'
     | '/admin/submissions/'
+    | '/admin/users/'
     | '/auth/reset-password/'
     | '/auth/verify-email/'
     | '/issues/$number/'
     | '/issues/current/'
     | '/news/$number/'
     | '/submissions/blind_review/'
+    | '/issues/$number/articles/$articleId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/contact'
     | '/editorial_team'
+    | '/forgot_password'
     | '/index_card'
     | '/info'
     | '/issues'
@@ -236,20 +298,26 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/submissions'
+    | '/welcome'
     | '/admin/issues'
+    | '/admin/news'
+    | '/admin/stats'
     | '/admin/submissions'
+    | '/admin/users'
     | '/auth/reset-password'
     | '/auth/verify-email'
     | '/issues/$number'
     | '/issues/current'
     | '/news/$number'
     | '/submissions/blind_review'
+    | '/issues/$number/articles/$articleId'
   id:
     | '__root__'
     | '/'
     | '/about/'
     | '/contact/'
     | '/editorial_team/'
+    | '/forgot_password/'
     | '/index_card/'
     | '/info/'
     | '/issues/'
@@ -258,14 +326,19 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/submissions/'
+    | '/welcome/'
     | '/admin/issues/'
+    | '/admin/news/'
+    | '/admin/stats/'
     | '/admin/submissions/'
+    | '/admin/users/'
     | '/auth/reset-password/'
     | '/auth/verify-email/'
     | '/issues/$number/'
     | '/issues/current/'
     | '/news/$number/'
     | '/submissions/blind_review/'
+    | '/issues/$number/articles/$articleId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -273,6 +346,7 @@ export interface RootRouteChildren {
   AboutIndexRoute: typeof AboutIndexRoute
   ContactIndexRoute: typeof ContactIndexRoute
   Editorial_teamIndexRoute: typeof Editorial_teamIndexRoute
+  Forgot_passwordIndexRoute: typeof Forgot_passwordIndexRoute
   Index_cardIndexRoute: typeof Index_cardIndexRoute
   InfoIndexRoute: typeof InfoIndexRoute
   IssuesIndexRoute: typeof IssuesIndexRoute
@@ -281,14 +355,19 @@ export interface RootRouteChildren {
   PrivacyIndexRoute: typeof PrivacyIndexRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
   SubmissionsIndexRoute: typeof SubmissionsIndexRoute
+  WelcomeIndexRoute: typeof WelcomeIndexRoute
   AdminIssuesIndexRoute: typeof AdminIssuesIndexRoute
+  AdminNewsIndexRoute: typeof AdminNewsIndexRoute
+  AdminStatsIndexRoute: typeof AdminStatsIndexRoute
   AdminSubmissionsIndexRoute: typeof AdminSubmissionsIndexRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
   AuthResetPasswordIndexRoute: typeof AuthResetPasswordIndexRoute
   AuthVerifyEmailIndexRoute: typeof AuthVerifyEmailIndexRoute
   IssuesNumberIndexRoute: typeof IssuesNumberIndexRoute
   IssuesCurrentIndexRoute: typeof IssuesCurrentIndexRoute
   NewsNumberIndexRoute: typeof NewsNumberIndexRoute
   SubmissionsBlind_reviewIndexRoute: typeof SubmissionsBlind_reviewIndexRoute
+  IssuesNumberArticlesArticleIdIndexRoute: typeof IssuesNumberArticlesArticleIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -298,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome/': {
+      id: '/welcome/'
+      path: '/welcome'
+      fullPath: '/welcome/'
+      preLoaderRoute: typeof WelcomeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/submissions/': {
@@ -354,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/index_card'
       fullPath: '/index_card/'
       preLoaderRoute: typeof Index_cardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot_password/': {
+      id: '/forgot_password/'
+      path: '/forgot_password'
+      fullPath: '/forgot_password/'
+      preLoaderRoute: typeof Forgot_passwordIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editorial_team/': {
@@ -419,6 +512,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResetPasswordIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/admin/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/submissions/': {
       id: '/admin/submissions/'
       path: '/admin/submissions'
@@ -426,11 +526,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSubmissionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/stats/': {
+      id: '/admin/stats/'
+      path: '/admin/stats'
+      fullPath: '/admin/stats/'
+      preLoaderRoute: typeof AdminStatsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/news/': {
+      id: '/admin/news/'
+      path: '/admin/news'
+      fullPath: '/admin/news/'
+      preLoaderRoute: typeof AdminNewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/issues/': {
       id: '/admin/issues/'
       path: '/admin/issues'
       fullPath: '/admin/issues/'
       preLoaderRoute: typeof AdminIssuesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/issues/$number/articles/$articleId/': {
+      id: '/issues/$number/articles/$articleId/'
+      path: '/issues/$number/articles/$articleId'
+      fullPath: '/issues/$number/articles/$articleId/'
+      preLoaderRoute: typeof IssuesNumberArticlesArticleIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -441,6 +562,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutIndexRoute: AboutIndexRoute,
   ContactIndexRoute: ContactIndexRoute,
   Editorial_teamIndexRoute: Editorial_teamIndexRoute,
+  Forgot_passwordIndexRoute: Forgot_passwordIndexRoute,
   Index_cardIndexRoute: Index_cardIndexRoute,
   InfoIndexRoute: InfoIndexRoute,
   IssuesIndexRoute: IssuesIndexRoute,
@@ -449,14 +571,20 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyIndexRoute: PrivacyIndexRoute,
   RegisterIndexRoute: RegisterIndexRoute,
   SubmissionsIndexRoute: SubmissionsIndexRoute,
+  WelcomeIndexRoute: WelcomeIndexRoute,
   AdminIssuesIndexRoute: AdminIssuesIndexRoute,
+  AdminNewsIndexRoute: AdminNewsIndexRoute,
+  AdminStatsIndexRoute: AdminStatsIndexRoute,
   AdminSubmissionsIndexRoute: AdminSubmissionsIndexRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
   AuthResetPasswordIndexRoute: AuthResetPasswordIndexRoute,
   AuthVerifyEmailIndexRoute: AuthVerifyEmailIndexRoute,
   IssuesNumberIndexRoute: IssuesNumberIndexRoute,
   IssuesCurrentIndexRoute: IssuesCurrentIndexRoute,
   NewsNumberIndexRoute: NewsNumberIndexRoute,
   SubmissionsBlind_reviewIndexRoute: SubmissionsBlind_reviewIndexRoute,
+  IssuesNumberArticlesArticleIdIndexRoute:
+    IssuesNumberArticlesArticleIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
