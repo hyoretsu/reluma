@@ -255,7 +255,7 @@ Run via the disposable test runner (`bun --filter backend run test:integration` 
 
 ### Epic 3 — OpenAPI, SDK & Integration Tests
 
-- [ ] Export OpenAPI spec (`bun --filter backend run export`) and regenerate Kubb SDK (`bun --filter frontend run generate`).
+- [x] Export OpenAPI spec (`bun --filter backend run export`) and regenerate Kubb SDK (`bun --filter frontend run generate`).
 - [ ] Write and run `backend/tests/news.integration.test.ts` through the disposable test runner (`bun --filter backend run test:integration`).
 
 ### Epic 4 — Frontend Integration & Admin UI
