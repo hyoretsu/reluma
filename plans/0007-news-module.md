@@ -248,10 +248,10 @@ Run via the disposable test runner (`bun --filter backend run test:integration` 
 
 ### Epic 2 — Backend News Module
 
-- [ ] Add TypeBox DTOs in `backend/src/modules/news/dtos/index.ts`.
-- [ ] Implement `NewsRepository` in `backend/src/modules/news/repositories/NewsRepository.ts` and register it in `backend/src/shared/repositories/index.ts` and `backend/src/shared/repositories/prisma/index.ts`.
-- [ ] Implement `ManageNews` use case with Redis caching and `afterCommit` invalidation in `backend/src/modules/news/useCases/ManageNews.ts`.
-- [ ] Implement `NewsController` (public + admin routes) in `backend/src/modules/news/infra/elysia/NewsController.ts` and mount it in `backend/src/server.ts`.
+- [x] Add TypeBox DTOs in `backend/src/modules/news/dtos/index.ts`.
+- [x] Implement `NewsRepository` in `backend/src/modules/news/repositories/NewsRepository.ts` and register it in `backend/src/shared/repositories/index.ts` and `backend/src/shared/repositories/prisma/index.ts`.
+- [x] Implement `ManageNews` use case with Redis caching and `afterCommit` invalidation in `backend/src/modules/news/useCases/ManageNews.ts`.
+- [x] Implement `NewsController` (public + admin routes) in `backend/src/modules/news/infra/elysia/NewsController.ts` and mount it in `backend/src/server.ts`.
 
 ### Epic 3 — OpenAPI, SDK & Integration Tests
 
