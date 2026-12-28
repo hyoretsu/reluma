@@ -64,7 +64,7 @@ export const envSchema = t.Object({
 		}),
 	),
 	TRUSTED_PROXIES: t.String({ default: "" }),
-	VARIANT_SLUG: t.Optional(t.String({ default: "aufklarung" })),
+	VARIANT: t.Optional(t.String()),
 	WEBHOOK_QUEUE_URL: t.Optional(t.String({ format: "uri" })),
 });
 

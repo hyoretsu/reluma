@@ -88,7 +88,7 @@ export class GetBranding {
 		}
 
 		if (!variant) {
-			const envSlug = process.env.VARIANT ?? process.env.VARIANT_SLUG;
+			const envSlug = process.env.VARIANT;
 			variant = envSlug
 				? await this.db.orm.public.Variant.where({ slug: envSlug }).first()
 				: await this.db.orm.public.Variant.orderBy(v => v.slug.asc()).first();
