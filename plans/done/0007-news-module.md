@@ -260,7 +260,7 @@ Run via the disposable test runner (`bun --filter backend run test:integration` 
 
 ### Epic 4 — Frontend Integration & Admin UI
 
-- [ ] Add synchronized i18n keys (`news.status.*`, `aufklarung.admin.news.*`) to all locale files in `frontend/src/i18n/locales/`.
-- [ ] Wire `/` (`frontend/src/routes/index.tsx`), `/news` (`frontend/src/routes/news/index.tsx`), and `/news/$number` (`frontend/src/routes/news/$number/index.tsx`) to the generated SDK hooks and remove hardcoded news data.
-- [ ] Build `/admin/news` (`frontend/src/routes/admin/news/index.tsx`) for creating, editing, publishing/unpublishing, pinning/featuring, and deleting announcements.
-- [ ] Validate UI at desktop and mobile widths (`ui-screenshot-validation`) and run affected build/type-check before integrating.
+- [x] Add synchronized i18n keys (`news.status.*`, `aufklarung.admin.news.*`) to all locale files in `frontend/src/i18n/locales/`.
+- [x] Wire `/` (`frontend/src/routes/index.tsx`), `/news` (`frontend/src/routes/news/index.tsx`), and `/news/$number` (`frontend/src/routes/news/$number/index.tsx`) to the generated SDK hooks and remove hardcoded news data.
+- [x] Build `/admin/news` (`frontend/src/routes/admin/news/index.tsx`) for creating, editing, publishing/unpublishing, pinning/featuring, and deleting announcements.
+- [x] Validate UI at desktop and mobile widths (`ui-screenshot-validation`) and run affected build/type-check before integrating.

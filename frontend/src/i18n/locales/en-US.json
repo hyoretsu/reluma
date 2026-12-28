@@ -26,14 +26,46 @@
 					"users": "Usuários"
 				},
 				"news": {
+					"allStatuses": "Todos os status",
+					"badgeFeatured": "Destaque",
+					"badgePinned": "Fixado",
+					"columnActions": "Ações",
 					"columnDate": "Data",
 					"columnStatus": "Status",
 					"columnTitle": "Título",
+					"confirmDelete": "Excluir este anúncio permanentemente?",
+					"create": "Novo anúncio",
+					"created": "Anúncio criado.",
+					"createTitle": "Novo anúncio",
+					"delete": "Excluir",
+					"deleted": "Anúncio excluído.",
+					"discard": "Descartar",
+					"edit": "Editar",
+					"editTitle": "Editar anúncio",
 					"empty": "Nenhum anúncio encontrado.",
+					"error": "Não foi possível carregar os anúncios.",
+					"fieldBody": "Conteúdo",
+					"fieldBodyPlaceholder": "Escreva o texto completo do anúncio...",
+					"fieldFeatured": "Destacar na página inicial",
+					"fieldPinned": "Fixar no topo da lista",
+					"fieldSlug": "Slug (opcional)",
+					"fieldSlugPlaceholder": "ex: chamada-cnpq-capes",
+					"fieldStatus": "Status",
+					"fieldSummary": "Resumo",
+					"fieldSummaryPlaceholder": "Breve resumo exibido nos cartões...",
+					"fieldTitle": "Título",
+					"fieldTitlePlaceholder": "Ex: Nova edição publicada",
+					"publish": "Publicar",
+					"published": "Anúncio publicado.",
+					"save": "Salvar",
 					"searchPlaceholder": "Buscar anúncios...",
 					"statusDraft": "Rascunho",
+					"statusFilter": "Status",
 					"statusPublished": "Publicado",
-					"title": "Anúncios"
+					"title": "Anúncios",
+					"unpublish": "Voltar para rascunho",
+					"unpublished": "Anúncio movido para rascunho.",
+					"updated": "Anúncio atualizado."
 				},
 				"stats": {
 					"articles": "Artigos",
@@ -136,8 +168,25 @@
 				"submissions": "Submissões"
 			},
 			"news": {
+				"byAuthor": "Por {{name}}",
+				"empty": "Nenhuma notícia publicada no momento.",
+				"error": "Não foi possível carregar as notícias.",
+				"nextPage": "Próxima",
+				"notFound": "Notícia não encontrada.",
+				"pageOf": "Página {{page}} de {{pages}}",
+				"pinned": "Fixado",
+				"previousPage": "Anterior",
 				"readMore": "Saiba mais",
+				"status": {
+					"draft": "Rascunho",
+					"published": "Publicado"
+				},
 				"title": "Notícias"
+			},
+			"newsErrors": {
+				"DUPLICATE_NEWS_SLUG": "Um anúncio com este slug já existe.",
+				"INVALID_NEWS": "Verifique os dados do anúncio.",
+				"NEWS_NOT_FOUND": "Anúncio não encontrado."
 			},
 			"privacy": {
 				"title": "Declaração de Privacidade"

@@ -3,10 +3,28 @@ import { useTranslation } from "react-i18next";
 import { FaCalendarAlt, FaChevronRight } from "react-icons/fa";
 import Issue from "@/components/Issue";
 import CustomLink from "@/components/Link";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useGetNews } from "@/lib/api";
+
+function formatDate(iso: string | null | undefined) {
+	return iso ? iso.slice(0, 10) : "";
+}
 
 const Homepage = () => {
 	const { t } = useTranslation();
 	document.title = t("aufklarung.site.name");
+
+	const featuredQuery = useGetNews({ query: { featured: true, limit: 1, page: 1 } });
+	const featuredItem = featuredQuery.data?.items[0];
+	const fallbackQuery = useGetNews(
+		{ query: { limit: 1, page: 1 } },
+		{ query: { enabled: !featuredQuery.isPending && !featuredItem } },
+	);
+
+	const isPending = featuredQuery.isPending || (!featuredItem && fallbackQuery.isPending);
+	const item = featuredItem ?? fallbackQuery.data?.items[0];
+	const date = formatDate(item?.publishedAt ?? item?.createdAt);
+	const excerpt = item ? (item.summary ?? item.body) : "";
 
 	return (
 		<section className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
@@ -31,30 +49,41 @@ const Homepage = () => {
 						className="text-brand-accent hover:text-brand-secondary inline-flex items-center font-bold"
 						href="/info"
 					>
-						Saiba mais <FaChevronRight className="ml-1" />
+						{t("aufklarung.homepage.readMore")} <FaChevronRight className="ml-1" />
 					</CustomLink>
 				</article>
-				<article className="border-brand-border flex-1 border-b-[1px] pb-4 md:border-b-0 md:pb-0">
-					<h3 className="text-brand-accent mb-2 text-[1.4em] font-semibold [font-variant:small-caps]">
-						<CustomLink className="text-brand-accent hover:text-brand-secondary" href="/news/24">
-							Journal Aufklärung is now supported by CAPES/CNPq
+				{isPending ? (
+					<article className="border-brand-border flex-1 space-y-2 border-b-[1px] pb-4 md:border-b-0 md:pb-0">
+						<Skeleton className="h-7 w-3/4" />
+						<Skeleton className="h-4 w-28" />
+						<Skeleton className="h-14 w-full" />
+						<Skeleton className="h-4 w-24" />
+					</article>
+				) : item ? (
+					<article className="border-brand-border flex-1 border-b-[1px] pb-4 md:border-b-0 md:pb-0">
+						<h3 className="text-brand-accent mb-2 text-[1.4em] font-semibold [font-variant:small-caps]">
+							<CustomLink
+								className="text-brand-accent hover:text-brand-secondary"
+								href={`/news/${item.number}`}
+							>
+								{item.title}
+							</CustomLink>
+						</h3>
+						{date && (
+							<div className="text-brand-muted-foreground mb-2 flex items-center gap-2">
+								<FaCalendarAlt size={16} />
+								<span>{date}</span>
+							</div>
+						)}
+						<p className="line-clamp-4 text-sm">{excerpt}</p>
+						<CustomLink
+							className="text-brand-accent hover:text-brand-secondary inline-flex items-center font-bold"
+							href={`/news/${item.number}`}
+						>
+							{t("aufklarung.homepage.readMore")} <FaChevronRight className="ml-1" />
 						</CustomLink>
-					</h3>
-					<div className="text-brand-muted-foreground mb-2 flex items-center gap-2">
-						<FaCalendarAlt size={16} />
-						<span>2018-11-05</span>
-					</div>
-					<p className="text-sm">
-						Journal Aufklärung got APPROVAL in the Public Edict "Chamada CNPq/CAPES No 26/2017 –
-						Programa Editorial" [441153/2017-8].
-					</p>
-					<CustomLink
-						className="text-brand-accent hover:text-brand-secondary inline-flex items-center font-bold"
-						href="/news/24"
-					>
-						Saiba mais <FaChevronRight className="ml-1" />
-					</CustomLink>
-				</article>
+					</article>
+				) : null}
 			</div>
 			<h3 className="text-brand-accent mt-8 mb-2 text-[1.4em] font-semibold [font-variant:small-caps]">
 				{t("aufklarung.homepage.currentIssue")}
