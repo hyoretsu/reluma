@@ -7,15 +7,14 @@ import { envSchema } from "@/env";
 import { DomainError } from "@/shared/errors/DomainError";
 import { auth } from "@/shared/infra/betterAuth";
 import { projectName } from "../service-namespace";
-import { TAURI_ORIGINS } from "../tauri-origins";
 import { clientIp, VERIFIED_IP_HEADER } from "./clientIp";
+import { isAllowedCorsOrigin, staticTrustedOrigins } from "./corsOrigins";
 import { GlobalPlugin } from "./global";
 import { OpenAPI } from "./openapi";
 import { consume } from "./rateLimit";
 
-const trustedOrigins = [...(process.env.CORS_WHITELIST?.split(",").filter(Boolean) ?? []), ...TAURI_ORIGINS];
 // Web/Tauri export a restricted trace subset through this gateway; it stays 404 while telemetry is disabled.
-const receiveTelemetry = clientGateway(projectName, trustedOrigins);
+const receiveTelemetry = clientGateway(projectName, staticTrustedOrigins);
 
 export const app = new Elysia({ normalize: "typebox" })
 	.env(envSchema)
@@ -29,7 +28,7 @@ export const app = new Elysia({ normalize: "typebox" })
 			};
 		}
 	})
-	.use(cors({ credentials: true, exposeHeaders: ["set-auth-token"], origin: trustedOrigins }))
+	.use(cors({ credentials: true, exposeHeaders: ["set-auth-token"], origin: isAllowedCorsOrigin }))
 	.post(
 		"/telemetry/traces",
 		({ request, server }) => receiveTelemetry(request, clientIp(request, server)),
