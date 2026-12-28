@@ -265,10 +265,75 @@
 		},
 		"roles": {
 			"admin": "Administrator",
+			"author": "Author",
+			"editor": "Editor",
+			"editor_in_chief": "Editor-in-Chief",
+			"reviewer": "Reviewer",
 			"user": "User"
 		},
 		"sidebar": {
 			"navigate": "Navegar"
+		},
+		"submissionErrors": {
+			"DOCUMENT_NOT_FOUND": "Official document not found.",
+			"EDITORIAL_SECTION_FORBIDDEN": "Only editors may submit to the editorial section.",
+			"FILE_NOT_FOUND": "Submission file not found.",
+			"FILE_TOO_LARGE": "File exceeds the maximum allowed size.",
+			"FORBIDDEN": "You do not have permission to perform this action.",
+			"INVALID_FILE_TYPE": "Unsupported file type for this role.",
+			"INVALID_STATUS_TRANSITION": "Invalid submission status transition.",
+			"INVALID_SUBMISSION": "Please check the submission details and required confirmations.",
+			"MISSING_REQUIRED_FILES": "Required submission files are missing.",
+			"RESUBMISSION_NOT_ALLOWED": "Revisions are only allowed when revisions are requested.",
+			"REVIEW_ASSIGNMENT_NOT_FOUND": "Review assignment not found.",
+			"REVIEWER_ALREADY_ASSIGNED": "This reviewer is already assigned to the submission.",
+			"REVIEWER_NOT_FOUND": "Reviewer not found.",
+			"SUBMISSION_NOT_FOUND": "Submission not found.",
+			"UNAUTHENTICATED": "Authentication is required.",
+			"USER_NOT_FOUND": "User not found."
+		},
+		"submissions": {
+			"documentType": {
+				"ACC": "Acceptance Letter",
+				"APC": "APC Invoice",
+				"PUB": "Publication Certificate",
+				"REC": "Payment Receipt"
+			},
+			"fileRole": {
+				"credentials": "Author credentials",
+				"manuscript": "Anonymous manuscript",
+				"revision": "Revised manuscript",
+				"supplementary": "Supplementary file",
+				"translation_authorization": "Translation copyright authorization",
+				"translation_original": "Original text (translation)"
+			},
+			"reviewRecommendation": {
+				"approve": "Approve",
+				"major_revisions": "Major revisions",
+				"minor_revisions": "Minor revisions",
+				"reject": "Reject"
+			},
+			"reviewStatus": {
+				"completed": "Completed",
+				"declined": "Declined",
+				"in_progress": "In progress",
+				"pending": "Pending"
+			},
+			"section": {
+				"artigos": "Articles",
+				"editorial": "Editorial",
+				"entrevistas": "Interviews",
+				"resenhas": "Reviews",
+				"traducoes": "Translations"
+			},
+			"status": {
+				"approved": "Approved",
+				"in_review": "In review",
+				"published": "Published",
+				"queued": "Queued",
+				"rejected": "Rejected",
+				"revisions_required": "Revisions required"
+			}
 		},
 		"theme": {
 			"useDark": "Use dark theme",

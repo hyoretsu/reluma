@@ -1,5 +1,6 @@
 import "@/env";
 import { ProcessExample } from "./modules/example/useCases/ProcessExample";
+import { ProcessSubmissionEmail } from "./modules/submissions/useCases/ProcessSubmissionEmail";
 import { webhookHandlers } from "./modules/webhooks/infra/handlers";
 import { sqsWebhookQueue, WebhookQueueConsumer } from "./modules/webhooks/infra/WebhookQueueConsumer";
 import { brokerQueues } from "./shared/infra/broker/queues";
@@ -12,7 +13,9 @@ import { createPrismaUnitOfWork } from "./shared/repositories/prisma";
 
 const broker = new RabbitMqBroker();
 const publisher = new OutboxPublisher(db, broker);
-const processor = new ProcessExample(createPrismaUnitOfWork(db));
+const unitOfWork = createPrismaUnitOfWork(db);
+const processor = new ProcessExample(unitOfWork);
+const submissionEmails = new ProcessSubmissionEmail(unitOfWork);
 const webhookQueue = process.env.WEBHOOK_QUEUE_URL
 	? new WebhookQueueConsumer(sqsWebhookQueue(process.env.WEBHOOK_QUEUE_URL), webhookHandlers)
 	: null;
@@ -25,6 +28,9 @@ onShutdown({
 	drain: () => Promise.all([webhookQueue?.stop(), publisher.stop(), broker.drain()]),
 });
 await broker.consume("process-example", brokerQueues["process-example"], event => processor.execute(event));
+await broker.consume("submission-emails", brokerQueues["submission-emails"], event =>
+	submissionEmails.execute(event),
+);
 await broker.consume("cache-invalidation", brokerQueues["cache-invalidation"], event =>
 	cache.invalidate(`examples:${event.userId}`),
 );

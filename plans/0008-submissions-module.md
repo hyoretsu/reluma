@@ -23,7 +23,41 @@ Aufklärung (_Revista de Filosofia_, UFPB) currently links authors from `/submis
 
 ---
 
-## 1. Database Schema & Migrations (`packages/sql`)
+## 1. Roles, Signatures, Journal Stamp & Official Documents Architecture
+
+### Role Hierarchy (`User.role`)
+
+All editorial and submission permissions are governed by a unified role model stored on `User.role` (with DB check constraint `User_role_check`):
+
+| Role              | Scope & Permissions                                                                                                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user` / `author` | Default authenticated role. Can create submissions (excluding `editorial`), upload manuscripts/credentials/revisions, view own submissions, and download own official documents (Acceptance Letter, APC Invoice, Receipt, Publication Certificate).           |
+| `reviewer`        | Can view assigned submissions in double-blind anonymized mode (no author identity, coauthors, or `credentials` files), download anonymized manuscripts, and submit peer-review recommendations.                                                               |
+| `editor`          | Editorial team / Managing Editor. Can view all submissions (queue/approved/archive), download all files including credentials, assign reviewers, record editorial decisions, choose whether APC applies on acceptance, and issue/re-issue official documents. |
+| `admin`           | Full editorial + platform administration (variants, branding, journal stamp, APC defaults, user roles, news, issues, submissions).                                                                                                                            |
+| `editor_in_chief` | Editor-in-Chief. Full editorial + administrative authority; designated primary signatory on Letters of Acceptance (`ACC`) and co-signatory on APC Invoices (`APC`), approves APC waivers.                                                                     |
+
+### User Signatures & Journal Identification (Stamp)
+
+- **Users** optionally hold a personal signature image (`User.signatureUrl`), uploaded via `PATCH /users/me/signature` (PNG/JPEG/WebP). When generating official PDFs, the Editor-in-Chief's and Managing Editor's signatures are embedded automatically.
+- **Journals (`Variant`)** hold an identification stamp image (`Variant.stampUrl`, defaulting to `branding/defaults/stamp.png` for Aufklärung), document code prefix (`documentCodePrefix`, default `ARF`), ISSNs (`issnOnline`, `issnPrint`), `doiPrefix`, `location`, `contactEmail`, and general APC defaults:
+    - `apcDefaultEnabled` (boolean, default `false`): general default for whether an APC invoice is generated upon acceptance.
+    - `apcDefaultAmountCents`, `apcCurrency` (default `USD`), `apcDueDays` (default `30`), `apcPaymentConfig` (JSONB with Wise, SWIFT/IBAN, PayPal, beneficiary note, terms).
+    - When accepting a manuscript (`PATCH /submissions/admin/:id/decision` with `status: "approved"`), the editor can explicitly override `chargeApc` (`true`/`false`), amount, waiver, currency, and due days, or inherit the journal's default.
+
+### Official Document ID & Versioning Rules (`OfficialDocument`)
+
+- **Pattern:** `{PREFIX}-{TYPE}-{YEAR}-{SUBMISSION_NUMBER}` (e.g. `ARF-ACC-2026-74876`, `ARF-APC-2026-74876`), no spaces, no accents, no author names in filenames/URLs/logs.
+- **Type codes:** `ACC` (Acceptance Letter), `APC` (APC Invoice), `REC` (Payment Receipt), `PUB` (Publication Certificate).
+- **Issue year:** fixed to the year the document is issued and never changed afterwards.
+- **Corrections / Revisions:** re-issuing a sent document increments `revisionNumber` and appends `-R2`, `-R3`, ... both inside the PDF and in the document ID/filename (`ARF-ACC-2026-74876-R2`). Two different versions never share an ID.
+- **Second invoices:** billing twice for the same submission in the same year increments `sequenceNumber` and appends `-02`, `-03`, ... (`ARF-APC-2026-74876-02`).
+- **Migration numbering:** `Submission.submissionNumber` is a unique positive integer. Imported UFPB submissions preserve their original IDs (e.g. `74876`); newly created submissions auto-allocate starting at `100000` to avoid collisions.
+- **Automated PDF generation & email attachment:** built with `pdfkit` (`OfficialDocumentPdfGenerator.ts`). Accepting a submission automatically creates `ACC` (and `APC` when charged) and attaches the rendered `{documentCode}.pdf` file(s) to the acceptance email sent by the idempotent `submission-emails` worker.
+
+---
+
+## 2. Database Schema & Migrations (`packages/sql`)
 
 Add the following models to `packages/sql/src/contract.prisma` (inside `namespace public`), generate a versioned SQL migration under `packages/sql/migrations/app/`, and re-export TypeBox contracts (`bun --filter sql export`).
 

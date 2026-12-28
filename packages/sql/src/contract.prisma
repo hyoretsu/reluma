@@ -39,6 +39,7 @@ model Session {
 }
 
 model User {
+    @@check(expression: sql`(role = ANY (ARRAY['user'::text, 'author'::text, 'reviewer'::text, 'editor'::text, 'admin'::text, 'editor_in_chief'::text]))`, map: "User_role_check")
     id            String   @id
     name          String
     email         String
@@ -46,12 +47,21 @@ model User {
     emailVerified Boolean  @default(false)
     role          String   @default("user")
     image         String?
+    signatureUrl  String?
     createdAt     TimestampJsDate(3) @default(now())
     updatedAt     TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
 
-    accounts Account[]
-    news     News[]
-    sessions Session[]
+    accounts             Account[]
+    assignedReviews      ReviewAssignment[] @relation("ReviewAssignedBy")
+    decidedSubmissions   Submission[]       @relation("SubmissionDecidedBy")
+    eicDocuments         OfficialDocument[] @relation("DocumentEditorInChief")
+    issuedDocuments      OfficialDocument[] @relation("DocumentIssuedBy")
+    managingDocuments    OfficialDocument[] @relation("DocumentManagingEditor")
+    news                 News[]
+    reviews              ReviewAssignment[] @relation("ReviewReviewer")
+    sessions             Session[]
+    submissions          Submission[]       @relation("SubmissionAuthor")
+    uploadedFiles        SubmissionFile[]
 
     @@map("user")
 }
@@ -100,6 +110,7 @@ model ProcessedMessage {
 model Variant {
     @@check(expression: sql`(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)`, map: "Variant_slug_check")
     @@check(expression: sql`("defaultTheme" = ANY (ARRAY['light'::text, 'dark'::text, 'system'::text]))`, map: "Variant_theme_check")
+    @@check(expression: sql`("apcDueDays" > 0)`, map: "Variant_apcDueDays_check")
     id String @id @onCreate(uuid(4))
     slug String
     @@index([slug], unique: true, map: "Variant_slug_key")
@@ -107,6 +118,7 @@ model Variant {
     apiUrl String?
     siteUrl String?
     logoUrl String?
+    stampUrl String?
     mobileIconUrl String?
     fontFamily String?
     fontUrl String?
@@ -115,8 +127,21 @@ model Variant {
     allowThemeToggle Boolean?
     footerText String?
     nativePackageId String?
+    documentCodePrefix String @default("ARF")
+    issnOnline String?
+    issnPrint String?
+    doiPrefix String?
+    location String?
+    contactEmail String?
+    apcDefaultEnabled Boolean @default(false)
+    apcDefaultAmountCents Int?
+    apcCurrency String @default("USD")
+    apcDueDays Int @default(30)
+    apcPaymentConfig Jsonb?
     createdAt TimestampJsDate(3) @default(now())
     updatedAt TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
+
+    submissions Submission[]
 }
 
 model News {
@@ -142,6 +167,157 @@ model News {
 
     @@index([status, pinned, publishedAt, number], map: "News_public_feed_idx")
     @@index([authorId], map: "News_authorId_idx")
+}
+
+model Submission {
+    @@check(expression: sql`("submissionNumber" > 0)`, map: "Submission_submissionNumber_check")
+    @@check(expression: sql`(section = ANY (ARRAY['editorial'::text, 'artigos'::text, 'entrevistas'::text, 'traducoes'::text, 'resenhas'::text]))`, map: "Submission_section_check")
+    @@check(expression: sql`(status = ANY (ARRAY['queued'::text, 'in_review'::text, 'revisions_required'::text, 'approved'::text, 'rejected'::text, 'published'::text]))`, map: "Submission_status_check")
+    id                   String             @id @onCreate(uuid(4))
+    submissionNumber     Int
+    @@index([submissionNumber], unique: true, map: "Submission_submissionNumber_key")
+    protocolCode         String
+    @@index([protocolCode], unique: true, map: "Submission_protocolCode_key")
+    variantId            String?
+    authorId             String
+    section              String
+    status               String             @default("queued")
+    title                String
+    titleEn              String?
+    abstract             String
+    abstractEn           String?
+    keywords             Jsonb
+    keywordsEn           Jsonb?
+    commentsToEditor     String?
+    conditionsAccepted   Boolean            @default(false)
+    copyrightAccepted    Boolean            @default(false)
+    blindReviewConfirmed Boolean            @default(false)
+    authorAffiliation    String
+    authorTitle          String
+    authorAddress        String?
+    authorBio            String
+    authorLattesUrl      String?
+    authorOrcidUrl       String
+    decisionNotes        String?
+    decidedById          String?
+    decidedAt            TimestampJsDate(3)?
+    targetVolume         String?
+    targetIssue          String?
+    targetYear           Int?
+    apcCharged           Boolean            @default(false)
+    publishedIssueId     String?
+    createdAt            TimestampJsDate(3) @default(now())
+    updatedAt            TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
+
+    author    User                 @relation("SubmissionAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    decidedBy User?                @relation("SubmissionDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    variant   Variant?             @relation(fields: [variantId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    coauthors SubmissionCoauthor[]
+    documents OfficialDocument[]
+    files     SubmissionFile[]
+    reviews   ReviewAssignment[]
+
+    @@index([authorId, createdAt], map: "Submission_authorId_createdAt_idx")
+    @@index([status, createdAt], map: "Submission_status_createdAt_idx")
+    @@index([variantId], map: "Submission_variantId_idx")
+}
+
+model SubmissionCoauthor {
+    id           String  @id @onCreate(uuid(4))
+    submissionId String
+    name         String
+    email        String
+    affiliation  String
+    title        String?
+    orcidUrl     String?
+    lattesUrl    String?
+    bio          String?
+    order        Int     @default(0)
+
+    submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([submissionId, order], map: "SubmissionCoauthor_submissionId_order_idx")
+}
+
+model SubmissionFile {
+    @@check(expression: sql`(role = ANY (ARRAY['manuscript'::text, 'credentials'::text, 'revision'::text, 'translation_original'::text, 'translation_authorization'::text, 'supplementary'::text]))`, map: "SubmissionFile_role_check")
+    @@check(expression: sql`("sizeBytes" >= 0)`, map: "SubmissionFile_sizeBytes_check")
+    @@check(expression: sql`(version > 0)`, map: "SubmissionFile_version_check")
+    id           String             @id @onCreate(uuid(4))
+    submissionId String
+    uploadedById String
+    role         String
+    originalName String
+    mimeType     String
+    sizeBytes    Int
+    storageKey   String
+    @@index([storageKey], unique: true, map: "SubmissionFile_storageKey_key")
+    version      Int                @default(1)
+    createdAt    TimestampJsDate(3) @default(now())
+
+    submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    uploadedBy User       @relation(fields: [uploadedById], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+
+    @@index([submissionId, role, version], map: "SubmissionFile_submissionId_role_version_idx")
+}
+
+model ReviewAssignment {
+    @@check(expression: sql`(status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'completed'::text, 'declined'::text]))`, map: "ReviewAssignment_status_check")
+    @@check(expression: sql`(recommendation = ANY (ARRAY['approve'::text, 'minor_revisions'::text, 'major_revisions'::text, 'reject'::text]))`, map: "ReviewAssignment_recommendation_check")
+    id               String              @id @onCreate(uuid(4))
+    submissionId     String
+    reviewerId       String
+    assignedById     String
+    status           String              @default("pending")
+    recommendation   String?
+    commentsToAuthor String?
+    commentsToEditor String?
+    dueAt            TimestampJsDate(3)
+    completedAt      TimestampJsDate(3)?
+    createdAt        TimestampJsDate(3)  @default(now())
+    updatedAt        TimestampJsDate(3)  @onCreate(now()) @onUpdate(now())
+
+    assignedBy User       @relation("ReviewAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    reviewer   User       @relation("ReviewReviewer", fields: [reviewerId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([submissionId, reviewerId], unique: true, map: "ReviewAssignment_submissionId_reviewerId_key")
+    @@index([submissionId], map: "ReviewAssignment_submissionId_idx")
+    @@index([reviewerId, status], map: "ReviewAssignment_reviewerId_status_idx")
+}
+
+model OfficialDocument {
+    @@check(expression: sql`(type = ANY (ARRAY['ACC'::text, 'APC'::text, 'REC'::text, 'PUB'::text]))`, map: "OfficialDocument_type_check")
+    @@check(expression: sql`("issueYear" >= 2000)`, map: "OfficialDocument_issueYear_check")
+    @@check(expression: sql`("sequenceNumber" > 0)`, map: "OfficialDocument_sequenceNumber_check")
+    @@check(expression: sql`("revisionNumber" > 0)`, map: "OfficialDocument_revisionNumber_check")
+    id               String              @id @onCreate(uuid(4))
+    submissionId     String
+    documentCode     String
+    @@index([documentCode], unique: true, map: "OfficialDocument_documentCode_key")
+    type             String
+    issueYear        Int
+    sequenceNumber   Int                 @default(1)
+    revisionNumber   Int                 @default(1)
+    issuedAt         TimestampJsDate(3)  @default(now())
+    dueAt            TimestampJsDate(3)?
+    amountCents      Int?
+    waiverCents      Int?
+    currency         String?
+    issuedById       String?
+    editorInChiefId  String?
+    managingEditorId String?
+    storageKey       String?
+    @@index([storageKey], unique: true, map: "OfficialDocument_storageKey_key")
+    metadata         Jsonb?
+    createdAt        TimestampJsDate(3)  @default(now())
+
+    editorInChief  User?      @relation("DocumentEditorInChief", fields: [editorInChiefId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    issuedBy       User?      @relation("DocumentIssuedBy", fields: [issuedById], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    managingEditor User?      @relation("DocumentManagingEditor", fields: [managingEditorId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    submission     Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([submissionId, type, issueYear], map: "OfficialDocument_submissionId_type_issueYear_idx")
 }
 
 }

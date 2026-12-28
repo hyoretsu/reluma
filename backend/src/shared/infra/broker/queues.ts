@@ -6,4 +6,5 @@
 export const brokerQueues = {
 	"cache-invalidation": "example.*",
 	"process-example": "example.created",
+	"submission-emails": "submission.*",
 } as const satisfies Record<string, string>;

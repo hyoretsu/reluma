@@ -1,0 +1,2204 @@
+[
+	{
+		"execute": [
+			{
+				"description": "create table \"OfficialDocument\"",
+				"params": [],
+				"sql": "CREATE TABLE \"public\".\"OfficialDocument\" (\n  \"amountCents\" int4,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"currency\" text,\n  \"documentCode\" text NOT NULL,\n  \"dueAt\" timestamp(3),\n  \"editorInChiefId\" text,\n  \"id\" text NOT NULL,\n  \"issueYear\" int4 NOT NULL,\n  \"issuedAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"issuedById\" text,\n  \"managingEditorId\" text,\n  \"metadata\" jsonb,\n  \"revisionNumber\" int4 DEFAULT 1 NOT NULL,\n  \"sequenceNumber\" int4 DEFAULT 1 NOT NULL,\n  \"storageKey\" text,\n  \"submissionId\" text NOT NULL,\n  \"type\" text NOT NULL,\n  \"waiverCents\" int4,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"OfficialDocument_issueYear_check\" CHECK ((\"issueYear\" >= 2000)),\n  CONSTRAINT \"OfficialDocument_revisionNumber_check\" CHECK ((\"revisionNumber\" > 0)),\n  CONSTRAINT \"OfficialDocument_sequenceNumber_check\" CHECK ((\"sequenceNumber\" > 0)),\n  CONSTRAINT \"OfficialDocument_type_check\" CHECK ((type = ANY (ARRAY['ACC'::text, 'APC'::text, 'REC'::text, 'PUB'::text])))\n)"
+			}
+		],
+		"id": "table.OfficialDocument",
+		"label": "Create table \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify table \"OfficialDocument\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "table \"OfficialDocument\""
+				},
+				"params": ["\"public\".\"OfficialDocument\"", "r", "p"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure table \"OfficialDocument\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"OfficialDocument\""
+				},
+				"params": ["\"public\".\"OfficialDocument\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"summary": "Creates table \"OfficialDocument\"",
+		"target": {
+			"details": {
+				"name": "OfficialDocument",
+				"objectType": "table",
+				"schema": "public"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create table \"ReviewAssignment\"",
+				"params": [],
+				"sql": "CREATE TABLE \"public\".\"ReviewAssignment\" (\n  \"assignedById\" text NOT NULL,\n  \"commentsToAuthor\" text,\n  \"commentsToEditor\" text,\n  \"completedAt\" timestamp(3),\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"dueAt\" timestamp(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"recommendation\" text,\n  \"reviewerId\" text NOT NULL,\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  \"submissionId\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ReviewAssignment_recommendation_check\" CHECK ((recommendation = ANY (ARRAY['approve'::text, 'minor_revisions'::text, 'major_revisions'::text, 'reject'::text]))),\n  CONSTRAINT \"ReviewAssignment_status_check\" CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'completed'::text, 'declined'::text])))\n)"
+			}
+		],
+		"id": "table.ReviewAssignment",
+		"label": "Create table \"ReviewAssignment\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify table \"ReviewAssignment\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "table \"ReviewAssignment\""
+				},
+				"params": ["\"public\".\"ReviewAssignment\"", "r", "p"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure table \"ReviewAssignment\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"ReviewAssignment\""
+				},
+				"params": ["\"public\".\"ReviewAssignment\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"summary": "Creates table \"ReviewAssignment\"",
+		"target": {
+			"details": {
+				"name": "ReviewAssignment",
+				"objectType": "table",
+				"schema": "public"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create table \"Submission\"",
+				"params": [],
+				"sql": "CREATE TABLE \"public\".\"Submission\" (\n  \"abstract\" text NOT NULL,\n  \"abstractEn\" text,\n  \"apcCharged\" bool DEFAULT false NOT NULL,\n  \"authorAddress\" text,\n  \"authorAffiliation\" text NOT NULL,\n  \"authorBio\" text NOT NULL,\n  \"authorId\" text NOT NULL,\n  \"authorLattesUrl\" text,\n  \"authorOrcidUrl\" text NOT NULL,\n  \"authorTitle\" text NOT NULL,\n  \"blindReviewConfirmed\" bool DEFAULT false NOT NULL,\n  \"commentsToEditor\" text,\n  \"conditionsAccepted\" bool DEFAULT false NOT NULL,\n  \"copyrightAccepted\" bool DEFAULT false NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"decidedAt\" timestamp(3),\n  \"decidedById\" text,\n  \"decisionNotes\" text,\n  \"id\" text NOT NULL,\n  \"keywords\" jsonb NOT NULL,\n  \"keywordsEn\" jsonb,\n  \"protocolCode\" text NOT NULL,\n  \"publishedIssueId\" text,\n  \"section\" text NOT NULL,\n  \"status\" text DEFAULT 'queued' NOT NULL,\n  \"submissionNumber\" int4 NOT NULL,\n  \"targetIssue\" text,\n  \"targetVolume\" text,\n  \"targetYear\" int4,\n  \"title\" text NOT NULL,\n  \"titleEn\" text,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"variantId\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Submission_section_check\" CHECK ((section = ANY (ARRAY['editorial'::text, 'artigos'::text, 'entrevistas'::text, 'traducoes'::text, 'resenhas'::text]))),\n  CONSTRAINT \"Submission_status_check\" CHECK ((status = ANY (ARRAY['queued'::text, 'in_review'::text, 'revisions_required'::text, 'approved'::text, 'rejected'::text, 'published'::text]))),\n  CONSTRAINT \"Submission_submissionNumber_check\" CHECK ((\"submissionNumber\" > 0))\n)"
+			}
+		],
+		"id": "table.Submission",
+		"label": "Create table \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify table \"Submission\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "table \"Submission\""
+				},
+				"params": ["\"public\".\"Submission\"", "r", "p"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure table \"Submission\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"Submission\""
+				},
+				"params": ["\"public\".\"Submission\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"summary": "Creates table \"Submission\"",
+		"target": {
+			"details": {
+				"name": "Submission",
+				"objectType": "table",
+				"schema": "public"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create table \"SubmissionCoauthor\"",
+				"params": [],
+				"sql": "CREATE TABLE \"public\".\"SubmissionCoauthor\" (\n  \"affiliation\" text NOT NULL,\n  \"bio\" text,\n  \"email\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"lattesUrl\" text,\n  \"name\" text NOT NULL,\n  \"orcidUrl\" text,\n  \"order\" int4 DEFAULT 0 NOT NULL,\n  \"submissionId\" text NOT NULL,\n  \"title\" text,\n  PRIMARY KEY (\"id\")\n)"
+			}
+		],
+		"id": "table.SubmissionCoauthor",
+		"label": "Create table \"SubmissionCoauthor\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify table \"SubmissionCoauthor\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "table \"SubmissionCoauthor\""
+				},
+				"params": ["\"public\".\"SubmissionCoauthor\"", "r", "p"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure table \"SubmissionCoauthor\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"SubmissionCoauthor\""
+				},
+				"params": ["\"public\".\"SubmissionCoauthor\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"summary": "Creates table \"SubmissionCoauthor\"",
+		"target": {
+			"details": {
+				"name": "SubmissionCoauthor",
+				"objectType": "table",
+				"schema": "public"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create table \"SubmissionFile\"",
+				"params": [],
+				"sql": "CREATE TABLE \"public\".\"SubmissionFile\" (\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"mimeType\" text NOT NULL,\n  \"originalName\" text NOT NULL,\n  \"role\" text NOT NULL,\n  \"sizeBytes\" int4 NOT NULL,\n  \"storageKey\" text NOT NULL,\n  \"submissionId\" text NOT NULL,\n  \"uploadedById\" text NOT NULL,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SubmissionFile_role_check\" CHECK ((role = ANY (ARRAY['manuscript'::text, 'credentials'::text, 'revision'::text, 'translation_original'::text, 'translation_authorization'::text, 'supplementary'::text]))),\n  CONSTRAINT \"SubmissionFile_sizeBytes_check\" CHECK ((\"sizeBytes\" >= 0)),\n  CONSTRAINT \"SubmissionFile_version_check\" CHECK ((version > 0))\n)"
+			}
+		],
+		"id": "table.SubmissionFile",
+		"label": "Create table \"SubmissionFile\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify table \"SubmissionFile\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "table \"SubmissionFile\""
+				},
+				"params": ["\"public\".\"SubmissionFile\"", "r", "p"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure table \"SubmissionFile\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "table \"SubmissionFile\""
+				},
+				"params": ["\"public\".\"SubmissionFile\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"summary": "Creates table \"SubmissionFile\"",
+		"target": {
+			"details": {
+				"name": "SubmissionFile",
+				"objectType": "table",
+				"schema": "public"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"apcCurrency\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"apcCurrency\" text DEFAULT 'USD' NOT NULL"
+			}
+		],
+		"id": "column.public.Variant.apcCurrency",
+		"label": "Add column \"apcCurrency\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"apcCurrency\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"apcCurrency\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcCurrency"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcCurrency\" has type \"text\"",
+				"params": ["public", "Variant", "apcCurrency", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcCurrency\" is NOT NULL",
+				"params": ["public", "Variant", "apcCurrency", "NO"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"apcCurrency\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"apcCurrency\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcCurrency"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "apcCurrency",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"apcDefaultAmountCents\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"apcDefaultAmountCents\" int4"
+			}
+		],
+		"id": "column.public.Variant.apcDefaultAmountCents",
+		"label": "Add column \"apcDefaultAmountCents\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"apcDefaultAmountCents\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"apcDefaultAmountCents\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcDefaultAmountCents"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcDefaultAmountCents\" has type \"integer\"",
+				"params": ["public", "Variant", "apcDefaultAmountCents", "integer"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"apcDefaultAmountCents\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"apcDefaultAmountCents\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcDefaultAmountCents"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "apcDefaultAmountCents",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"apcDefaultEnabled\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"apcDefaultEnabled\" bool DEFAULT false NOT NULL"
+			}
+		],
+		"id": "column.public.Variant.apcDefaultEnabled",
+		"label": "Add column \"apcDefaultEnabled\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"apcDefaultEnabled\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"apcDefaultEnabled\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcDefaultEnabled"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcDefaultEnabled\" has type \"boolean\"",
+				"params": ["public", "Variant", "apcDefaultEnabled", "boolean"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcDefaultEnabled\" is NOT NULL",
+				"params": ["public", "Variant", "apcDefaultEnabled", "NO"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"apcDefaultEnabled\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"apcDefaultEnabled\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcDefaultEnabled"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "apcDefaultEnabled",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"apcDueDays\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"apcDueDays\" int4 DEFAULT 30 NOT NULL"
+			}
+		],
+		"id": "column.public.Variant.apcDueDays",
+		"label": "Add column \"apcDueDays\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"apcDueDays\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"apcDueDays\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcDueDays"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcDueDays\" has type \"integer\"",
+				"params": ["public", "Variant", "apcDueDays", "integer"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcDueDays\" is NOT NULL",
+				"params": ["public", "Variant", "apcDueDays", "NO"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"apcDueDays\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"apcDueDays\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcDueDays"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "apcDueDays",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"apcPaymentConfig\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"apcPaymentConfig\" jsonb"
+			}
+		],
+		"id": "column.public.Variant.apcPaymentConfig",
+		"label": "Add column \"apcPaymentConfig\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"apcPaymentConfig\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"apcPaymentConfig\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcPaymentConfig"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"apcPaymentConfig\" has type \"jsonb\"",
+				"params": ["public", "Variant", "apcPaymentConfig", "jsonb"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"apcPaymentConfig\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"apcPaymentConfig\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "apcPaymentConfig"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "apcPaymentConfig",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"contactEmail\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"contactEmail\" text"
+			}
+		],
+		"id": "column.public.Variant.contactEmail",
+		"label": "Add column \"contactEmail\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"contactEmail\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"contactEmail\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "contactEmail"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"contactEmail\" has type \"text\"",
+				"params": ["public", "Variant", "contactEmail", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"contactEmail\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"contactEmail\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "contactEmail"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "contactEmail",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"documentCodePrefix\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"documentCodePrefix\" text DEFAULT 'ARF' NOT NULL"
+			}
+		],
+		"id": "column.public.Variant.documentCodePrefix",
+		"label": "Add column \"documentCodePrefix\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"documentCodePrefix\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"documentCodePrefix\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "documentCodePrefix"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"documentCodePrefix\" has type \"text\"",
+				"params": ["public", "Variant", "documentCodePrefix", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			},
+			{
+				"description": "verify column \"documentCodePrefix\" is NOT NULL",
+				"params": ["public", "Variant", "documentCodePrefix", "NO"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"documentCodePrefix\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"documentCodePrefix\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "documentCodePrefix"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "documentCodePrefix",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"doiPrefix\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"doiPrefix\" text"
+			}
+		],
+		"id": "column.public.Variant.doiPrefix",
+		"label": "Add column \"doiPrefix\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"doiPrefix\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"doiPrefix\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "doiPrefix"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"doiPrefix\" has type \"text\"",
+				"params": ["public", "Variant", "doiPrefix", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"doiPrefix\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"doiPrefix\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "doiPrefix"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "doiPrefix",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"issnOnline\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"issnOnline\" text"
+			}
+		],
+		"id": "column.public.Variant.issnOnline",
+		"label": "Add column \"issnOnline\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"issnOnline\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"issnOnline\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "issnOnline"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"issnOnline\" has type \"text\"",
+				"params": ["public", "Variant", "issnOnline", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"issnOnline\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"issnOnline\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "issnOnline"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "issnOnline",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"issnPrint\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"issnPrint\" text"
+			}
+		],
+		"id": "column.public.Variant.issnPrint",
+		"label": "Add column \"issnPrint\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"issnPrint\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"issnPrint\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "issnPrint"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"issnPrint\" has type \"text\"",
+				"params": ["public", "Variant", "issnPrint", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"issnPrint\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"issnPrint\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "issnPrint"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "issnPrint",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"location\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"location\" text"
+			}
+		],
+		"id": "column.public.Variant.location",
+		"label": "Add column \"location\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"location\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"location\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "location"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"location\" has type \"text\"",
+				"params": ["public", "Variant", "location", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"location\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"location\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "location"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "location",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"stampUrl\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD COLUMN \"stampUrl\" text"
+			}
+		],
+		"id": "column.public.Variant.stampUrl",
+		"label": "Add column \"stampUrl\" to \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"stampUrl\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"stampUrl\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "stampUrl"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"stampUrl\" has type \"text\"",
+				"params": ["public", "Variant", "stampUrl", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"stampUrl\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"stampUrl\" on \"Variant\""
+				},
+				"params": ["public", "Variant", "stampUrl"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "stampUrl",
+				"objectType": "column",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add column \"signatureUrl\"",
+				"sql": "ALTER TABLE \"public\".\"user\" ADD COLUMN \"signatureUrl\" text"
+			}
+		],
+		"id": "column.public.user.signatureUrl",
+		"label": "Add column \"signatureUrl\" to \"user\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify column \"signatureUrl\" exists",
+				"expectation": {
+					"expects": "present",
+					"object": "column \"signatureUrl\" on \"user\""
+				},
+				"params": ["public", "user", "signatureUrl"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			},
+			{
+				"description": "verify column \"signatureUrl\" has type \"text\"",
+				"params": ["public", "user", "signatureUrl", "text"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure column \"signatureUrl\" is missing",
+				"expectation": {
+					"expects": "absent",
+					"object": "column \"signatureUrl\" on \"user\""
+				},
+				"params": ["public", "user", "signatureUrl"],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "signatureUrl",
+				"objectType": "column",
+				"schema": "public",
+				"table": "user"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add check constraint \"Variant_apcDueDays_check\"",
+				"sql": "ALTER TABLE \"public\".\"Variant\" ADD CONSTRAINT \"Variant_apcDueDays_check\" CHECK ((\"apcDueDays\" > 0))"
+			}
+		],
+		"id": "checkConstraint.Variant.Variant_apcDueDays_check",
+		"label": "Add check constraint \"Variant_apcDueDays_check\" on \"Variant\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify check constraint \"Variant_apcDueDays_check\" exists",
+				"params": ["Variant_apcDueDays_check", "public", "\"public\".\"Variant\"", "c"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure constraint \"Variant_apcDueDays_check\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "constraint \"Variant_apcDueDays_check\" on \"Variant\""
+				},
+				"params": ["Variant_apcDueDays_check", "public", "\"public\".\"Variant\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Variant_apcDueDays_check",
+				"objectType": "checkConstraint",
+				"schema": "public",
+				"table": "Variant"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add check constraint \"User_role_check\"",
+				"sql": "ALTER TABLE \"public\".\"user\" ADD CONSTRAINT \"User_role_check\" CHECK ((role = ANY (ARRAY['user'::text, 'author'::text, 'reviewer'::text, 'editor'::text, 'admin'::text, 'editor_in_chief'::text])))"
+			}
+		],
+		"id": "checkConstraint.user.User_role_check",
+		"label": "Add check constraint \"User_role_check\" on \"user\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify check constraint \"User_role_check\" exists",
+				"params": ["User_role_check", "public", "\"public\".\"user\"", "c"],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure constraint \"User_role_check\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "constraint \"User_role_check\" on \"user\""
+				},
+				"params": ["User_role_check", "public", "\"public\".\"user\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "User_role_check",
+				"objectType": "checkConstraint",
+				"schema": "public",
+				"table": "user"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"OfficialDocument_documentCode_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"OfficialDocument_documentCode_key\" ON \"public\".\"OfficialDocument\" (\"documentCode\")"
+			}
+		],
+		"id": "index.OfficialDocument.OfficialDocument_documentCode_key",
+		"label": "Create index \"OfficialDocument_documentCode_key\" on \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"OfficialDocument_documentCode_key\" exists on \"OfficialDocument\" with the planned definition",
+				"params": [
+					"\"public\".\"OfficialDocument_documentCode_key\"",
+					"i",
+					"I",
+					"\"public\".\"OfficialDocument\"",
+					"btree",
+					"[\"documentCode\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"OfficialDocument_documentCode_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"OfficialDocument_documentCode_key\""
+				},
+				"params": ["\"public\".\"OfficialDocument_documentCode_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "OfficialDocument_documentCode_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "OfficialDocument"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"OfficialDocument_storageKey_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"OfficialDocument_storageKey_key\" ON \"public\".\"OfficialDocument\" (\"storageKey\")"
+			}
+		],
+		"id": "index.OfficialDocument.OfficialDocument_storageKey_key",
+		"label": "Create index \"OfficialDocument_storageKey_key\" on \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"OfficialDocument_storageKey_key\" exists on \"OfficialDocument\" with the planned definition",
+				"params": [
+					"\"public\".\"OfficialDocument_storageKey_key\"",
+					"i",
+					"I",
+					"\"public\".\"OfficialDocument\"",
+					"btree",
+					"[\"storageKey\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"OfficialDocument_storageKey_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"OfficialDocument_storageKey_key\""
+				},
+				"params": ["\"public\".\"OfficialDocument_storageKey_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "OfficialDocument_storageKey_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "OfficialDocument"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"OfficialDocument_submissionId_type_issueYear_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"OfficialDocument_submissionId_type_issueYear_idx\" ON \"public\".\"OfficialDocument\" (\"submissionId\", \"type\", \"issueYear\")"
+			}
+		],
+		"id": "index.OfficialDocument.OfficialDocument_submissionId_type_issueYear_idx",
+		"label": "Create index \"OfficialDocument_submissionId_type_issueYear_idx\" on \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"OfficialDocument_submissionId_type_issueYear_idx\" exists on \"OfficialDocument\" with the planned definition",
+				"params": [
+					"\"public\".\"OfficialDocument_submissionId_type_issueYear_idx\"",
+					"i",
+					"I",
+					"\"public\".\"OfficialDocument\"",
+					"btree",
+					"[\"submissionId\",\"type\",\"issueYear\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"OfficialDocument_submissionId_type_issueYear_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"OfficialDocument_submissionId_type_issueYear_idx\""
+				},
+				"params": ["\"public\".\"OfficialDocument_submissionId_type_issueYear_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "OfficialDocument_submissionId_type_issueYear_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "OfficialDocument"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"ReviewAssignment_reviewerId_status_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"ReviewAssignment_reviewerId_status_idx\" ON \"public\".\"ReviewAssignment\" (\"reviewerId\", \"status\")"
+			}
+		],
+		"id": "index.ReviewAssignment.ReviewAssignment_reviewerId_status_idx",
+		"label": "Create index \"ReviewAssignment_reviewerId_status_idx\" on \"ReviewAssignment\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"ReviewAssignment_reviewerId_status_idx\" exists on \"ReviewAssignment\" with the planned definition",
+				"params": [
+					"\"public\".\"ReviewAssignment_reviewerId_status_idx\"",
+					"i",
+					"I",
+					"\"public\".\"ReviewAssignment\"",
+					"btree",
+					"[\"reviewerId\",\"status\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"ReviewAssignment_reviewerId_status_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"ReviewAssignment_reviewerId_status_idx\""
+				},
+				"params": ["\"public\".\"ReviewAssignment_reviewerId_status_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "ReviewAssignment_reviewerId_status_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "ReviewAssignment"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"ReviewAssignment_submissionId_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"ReviewAssignment_submissionId_idx\" ON \"public\".\"ReviewAssignment\" (\"submissionId\")"
+			}
+		],
+		"id": "index.ReviewAssignment.ReviewAssignment_submissionId_idx",
+		"label": "Create index \"ReviewAssignment_submissionId_idx\" on \"ReviewAssignment\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"ReviewAssignment_submissionId_idx\" exists on \"ReviewAssignment\" with the planned definition",
+				"params": [
+					"\"public\".\"ReviewAssignment_submissionId_idx\"",
+					"i",
+					"I",
+					"\"public\".\"ReviewAssignment\"",
+					"btree",
+					"[\"submissionId\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"ReviewAssignment_submissionId_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"ReviewAssignment_submissionId_idx\""
+				},
+				"params": ["\"public\".\"ReviewAssignment_submissionId_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "ReviewAssignment_submissionId_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "ReviewAssignment"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"ReviewAssignment_submissionId_reviewerId_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"ReviewAssignment_submissionId_reviewerId_key\" ON \"public\".\"ReviewAssignment\" (\"submissionId\", \"reviewerId\")"
+			}
+		],
+		"id": "index.ReviewAssignment.ReviewAssignment_submissionId_reviewerId_key",
+		"label": "Create index \"ReviewAssignment_submissionId_reviewerId_key\" on \"ReviewAssignment\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"ReviewAssignment_submissionId_reviewerId_key\" exists on \"ReviewAssignment\" with the planned definition",
+				"params": [
+					"\"public\".\"ReviewAssignment_submissionId_reviewerId_key\"",
+					"i",
+					"I",
+					"\"public\".\"ReviewAssignment\"",
+					"btree",
+					"[\"submissionId\",\"reviewerId\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"ReviewAssignment_submissionId_reviewerId_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"ReviewAssignment_submissionId_reviewerId_key\""
+				},
+				"params": ["\"public\".\"ReviewAssignment_submissionId_reviewerId_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "ReviewAssignment_submissionId_reviewerId_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "ReviewAssignment"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"Submission_authorId_createdAt_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"Submission_authorId_createdAt_idx\" ON \"public\".\"Submission\" (\"authorId\", \"createdAt\")"
+			}
+		],
+		"id": "index.Submission.Submission_authorId_createdAt_idx",
+		"label": "Create index \"Submission_authorId_createdAt_idx\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"Submission_authorId_createdAt_idx\" exists on \"Submission\" with the planned definition",
+				"params": [
+					"\"public\".\"Submission_authorId_createdAt_idx\"",
+					"i",
+					"I",
+					"\"public\".\"Submission\"",
+					"btree",
+					"[\"authorId\",\"createdAt\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"Submission_authorId_createdAt_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"Submission_authorId_createdAt_idx\""
+				},
+				"params": ["\"public\".\"Submission_authorId_createdAt_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_authorId_createdAt_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"Submission_protocolCode_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"Submission_protocolCode_key\" ON \"public\".\"Submission\" (\"protocolCode\")"
+			}
+		],
+		"id": "index.Submission.Submission_protocolCode_key",
+		"label": "Create index \"Submission_protocolCode_key\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"Submission_protocolCode_key\" exists on \"Submission\" with the planned definition",
+				"params": [
+					"\"public\".\"Submission_protocolCode_key\"",
+					"i",
+					"I",
+					"\"public\".\"Submission\"",
+					"btree",
+					"[\"protocolCode\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"Submission_protocolCode_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"Submission_protocolCode_key\""
+				},
+				"params": ["\"public\".\"Submission_protocolCode_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_protocolCode_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"Submission_status_createdAt_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"Submission_status_createdAt_idx\" ON \"public\".\"Submission\" (\"status\", \"createdAt\")"
+			}
+		],
+		"id": "index.Submission.Submission_status_createdAt_idx",
+		"label": "Create index \"Submission_status_createdAt_idx\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"Submission_status_createdAt_idx\" exists on \"Submission\" with the planned definition",
+				"params": [
+					"\"public\".\"Submission_status_createdAt_idx\"",
+					"i",
+					"I",
+					"\"public\".\"Submission\"",
+					"btree",
+					"[\"status\",\"createdAt\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"Submission_status_createdAt_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"Submission_status_createdAt_idx\""
+				},
+				"params": ["\"public\".\"Submission_status_createdAt_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_status_createdAt_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"Submission_submissionNumber_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"Submission_submissionNumber_key\" ON \"public\".\"Submission\" (\"submissionNumber\")"
+			}
+		],
+		"id": "index.Submission.Submission_submissionNumber_key",
+		"label": "Create index \"Submission_submissionNumber_key\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"Submission_submissionNumber_key\" exists on \"Submission\" with the planned definition",
+				"params": [
+					"\"public\".\"Submission_submissionNumber_key\"",
+					"i",
+					"I",
+					"\"public\".\"Submission\"",
+					"btree",
+					"[\"submissionNumber\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"Submission_submissionNumber_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"Submission_submissionNumber_key\""
+				},
+				"params": ["\"public\".\"Submission_submissionNumber_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_submissionNumber_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"Submission_variantId_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"Submission_variantId_idx\" ON \"public\".\"Submission\" (\"variantId\")"
+			}
+		],
+		"id": "index.Submission.Submission_variantId_idx",
+		"label": "Create index \"Submission_variantId_idx\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"Submission_variantId_idx\" exists on \"Submission\" with the planned definition",
+				"params": [
+					"\"public\".\"Submission_variantId_idx\"",
+					"i",
+					"I",
+					"\"public\".\"Submission\"",
+					"btree",
+					"[\"variantId\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"Submission_variantId_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"Submission_variantId_idx\""
+				},
+				"params": ["\"public\".\"Submission_variantId_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_variantId_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"SubmissionCoauthor_submissionId_order_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"SubmissionCoauthor_submissionId_order_idx\" ON \"public\".\"SubmissionCoauthor\" (\"submissionId\", \"order\")"
+			}
+		],
+		"id": "index.SubmissionCoauthor.SubmissionCoauthor_submissionId_order_idx",
+		"label": "Create index \"SubmissionCoauthor_submissionId_order_idx\" on \"SubmissionCoauthor\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"SubmissionCoauthor_submissionId_order_idx\" exists on \"SubmissionCoauthor\" with the planned definition",
+				"params": [
+					"\"public\".\"SubmissionCoauthor_submissionId_order_idx\"",
+					"i",
+					"I",
+					"\"public\".\"SubmissionCoauthor\"",
+					"btree",
+					"[\"submissionId\",\"order\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"SubmissionCoauthor_submissionId_order_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"SubmissionCoauthor_submissionId_order_idx\""
+				},
+				"params": ["\"public\".\"SubmissionCoauthor_submissionId_order_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "SubmissionCoauthor_submissionId_order_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "SubmissionCoauthor"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"SubmissionFile_storageKey_key\"",
+				"params": [],
+				"sql": "CREATE UNIQUE INDEX \"SubmissionFile_storageKey_key\" ON \"public\".\"SubmissionFile\" (\"storageKey\")"
+			}
+		],
+		"id": "index.SubmissionFile.SubmissionFile_storageKey_key",
+		"label": "Create index \"SubmissionFile_storageKey_key\" on \"SubmissionFile\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"SubmissionFile_storageKey_key\" exists on \"SubmissionFile\" with the planned definition",
+				"params": [
+					"\"public\".\"SubmissionFile_storageKey_key\"",
+					"i",
+					"I",
+					"\"public\".\"SubmissionFile\"",
+					"btree",
+					"[\"storageKey\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"SubmissionFile_storageKey_key\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"SubmissionFile_storageKey_key\""
+				},
+				"params": ["\"public\".\"SubmissionFile_storageKey_key\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "SubmissionFile_storageKey_key",
+				"objectType": "index",
+				"schema": "public",
+				"table": "SubmissionFile"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "create index \"SubmissionFile_submissionId_role_version_idx\"",
+				"params": [],
+				"sql": "CREATE INDEX \"SubmissionFile_submissionId_role_version_idx\" ON \"public\".\"SubmissionFile\" (\"submissionId\", \"role\", \"version\")"
+			}
+		],
+		"id": "index.SubmissionFile.SubmissionFile_submissionId_role_version_idx",
+		"label": "Create index \"SubmissionFile_submissionId_role_version_idx\" on \"SubmissionFile\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify index \"SubmissionFile_submissionId_role_version_idx\" exists on \"SubmissionFile\" with the planned definition",
+				"params": [
+					"\"public\".\"SubmissionFile_submissionId_role_version_idx\"",
+					"i",
+					"I",
+					"\"public\".\"SubmissionFile\"",
+					"btree",
+					"[\"submissionId\",\"role\",\"version\"]"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure index \"SubmissionFile_submissionId_role_version_idx\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "index \"SubmissionFile_submissionId_role_version_idx\""
+				},
+				"params": ["\"public\".\"SubmissionFile_submissionId_role_version_idx\""],
+				"sql": "SELECT (to_regclass($1)) IS NULL AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "SubmissionFile_submissionId_role_version_idx",
+				"objectType": "index",
+				"schema": "public",
+				"table": "SubmissionFile"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"OfficialDocument_submissionId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"OfficialDocument\"\nADD CONSTRAINT \"OfficialDocument_submissionId_fkey\"\nFOREIGN KEY (\"submissionId\")\nREFERENCES \"public\".\"Submission\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.OfficialDocument.OfficialDocument_submissionId_fkey",
+		"label": "Add foreign key \"OfficialDocument_submissionId_fkey\" on \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"OfficialDocument_submissionId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"OfficialDocument_submissionId_fkey",
+					"public",
+					"\"public\".\"OfficialDocument\"",
+					"f",
+					"[\"submissionId\"]",
+					"\"public\".\"Submission\"",
+					"[\"id\"]",
+					"c",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"OfficialDocument_submissionId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"OfficialDocument_submissionId_fkey\" on \"OfficialDocument\""
+				},
+				"params": ["OfficialDocument_submissionId_fkey", "public", "\"public\".\"OfficialDocument\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "OfficialDocument_submissionId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "OfficialDocument"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"OfficialDocument_editorInChiefId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"OfficialDocument\"\nADD CONSTRAINT \"OfficialDocument_editorInChiefId_fkey\"\nFOREIGN KEY (\"editorInChiefId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.OfficialDocument.OfficialDocument_editorInChiefId_fkey",
+		"label": "Add foreign key \"OfficialDocument_editorInChiefId_fkey\" on \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"OfficialDocument_editorInChiefId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"OfficialDocument_editorInChiefId_fkey",
+					"public",
+					"\"public\".\"OfficialDocument\"",
+					"f",
+					"[\"editorInChiefId\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"n",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"OfficialDocument_editorInChiefId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"OfficialDocument_editorInChiefId_fkey\" on \"OfficialDocument\""
+				},
+				"params": [
+					"OfficialDocument_editorInChiefId_fkey",
+					"public",
+					"\"public\".\"OfficialDocument\""
+				],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "OfficialDocument_editorInChiefId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "OfficialDocument"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"OfficialDocument_issuedById_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"OfficialDocument\"\nADD CONSTRAINT \"OfficialDocument_issuedById_fkey\"\nFOREIGN KEY (\"issuedById\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.OfficialDocument.OfficialDocument_issuedById_fkey",
+		"label": "Add foreign key \"OfficialDocument_issuedById_fkey\" on \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"OfficialDocument_issuedById_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"OfficialDocument_issuedById_fkey",
+					"public",
+					"\"public\".\"OfficialDocument\"",
+					"f",
+					"[\"issuedById\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"n",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"OfficialDocument_issuedById_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"OfficialDocument_issuedById_fkey\" on \"OfficialDocument\""
+				},
+				"params": ["OfficialDocument_issuedById_fkey", "public", "\"public\".\"OfficialDocument\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "OfficialDocument_issuedById_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "OfficialDocument"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"OfficialDocument_managingEditorId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"OfficialDocument\"\nADD CONSTRAINT \"OfficialDocument_managingEditorId_fkey\"\nFOREIGN KEY (\"managingEditorId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.OfficialDocument.OfficialDocument_managingEditorId_fkey",
+		"label": "Add foreign key \"OfficialDocument_managingEditorId_fkey\" on \"OfficialDocument\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"OfficialDocument_managingEditorId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"OfficialDocument_managingEditorId_fkey",
+					"public",
+					"\"public\".\"OfficialDocument\"",
+					"f",
+					"[\"managingEditorId\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"n",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"OfficialDocument_managingEditorId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"OfficialDocument_managingEditorId_fkey\" on \"OfficialDocument\""
+				},
+				"params": [
+					"OfficialDocument_managingEditorId_fkey",
+					"public",
+					"\"public\".\"OfficialDocument\""
+				],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "OfficialDocument_managingEditorId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "OfficialDocument"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"ReviewAssignment_submissionId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"ReviewAssignment\"\nADD CONSTRAINT \"ReviewAssignment_submissionId_fkey\"\nFOREIGN KEY (\"submissionId\")\nREFERENCES \"public\".\"Submission\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.ReviewAssignment.ReviewAssignment_submissionId_fkey",
+		"label": "Add foreign key \"ReviewAssignment_submissionId_fkey\" on \"ReviewAssignment\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"ReviewAssignment_submissionId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"ReviewAssignment_submissionId_fkey",
+					"public",
+					"\"public\".\"ReviewAssignment\"",
+					"f",
+					"[\"submissionId\"]",
+					"\"public\".\"Submission\"",
+					"[\"id\"]",
+					"c",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"ReviewAssignment_submissionId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"ReviewAssignment_submissionId_fkey\" on \"ReviewAssignment\""
+				},
+				"params": ["ReviewAssignment_submissionId_fkey", "public", "\"public\".\"ReviewAssignment\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "ReviewAssignment_submissionId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "ReviewAssignment"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"ReviewAssignment_assignedById_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"ReviewAssignment\"\nADD CONSTRAINT \"ReviewAssignment_assignedById_fkey\"\nFOREIGN KEY (\"assignedById\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.ReviewAssignment.ReviewAssignment_assignedById_fkey",
+		"label": "Add foreign key \"ReviewAssignment_assignedById_fkey\" on \"ReviewAssignment\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"ReviewAssignment_assignedById_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"ReviewAssignment_assignedById_fkey",
+					"public",
+					"\"public\".\"ReviewAssignment\"",
+					"f",
+					"[\"assignedById\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"r",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"ReviewAssignment_assignedById_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"ReviewAssignment_assignedById_fkey\" on \"ReviewAssignment\""
+				},
+				"params": ["ReviewAssignment_assignedById_fkey", "public", "\"public\".\"ReviewAssignment\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "ReviewAssignment_assignedById_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "ReviewAssignment"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"ReviewAssignment_reviewerId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"ReviewAssignment\"\nADD CONSTRAINT \"ReviewAssignment_reviewerId_fkey\"\nFOREIGN KEY (\"reviewerId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.ReviewAssignment.ReviewAssignment_reviewerId_fkey",
+		"label": "Add foreign key \"ReviewAssignment_reviewerId_fkey\" on \"ReviewAssignment\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"ReviewAssignment_reviewerId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"ReviewAssignment_reviewerId_fkey",
+					"public",
+					"\"public\".\"ReviewAssignment\"",
+					"f",
+					"[\"reviewerId\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"r",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"ReviewAssignment_reviewerId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"ReviewAssignment_reviewerId_fkey\" on \"ReviewAssignment\""
+				},
+				"params": ["ReviewAssignment_reviewerId_fkey", "public", "\"public\".\"ReviewAssignment\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "ReviewAssignment_reviewerId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "ReviewAssignment"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"Submission_authorId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"Submission\"\nADD CONSTRAINT \"Submission_authorId_fkey\"\nFOREIGN KEY (\"authorId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.Submission.Submission_authorId_fkey",
+		"label": "Add foreign key \"Submission_authorId_fkey\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"Submission_authorId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"Submission_authorId_fkey",
+					"public",
+					"\"public\".\"Submission\"",
+					"f",
+					"[\"authorId\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"r",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"Submission_authorId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"Submission_authorId_fkey\" on \"Submission\""
+				},
+				"params": ["Submission_authorId_fkey", "public", "\"public\".\"Submission\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_authorId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"Submission_decidedById_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"Submission\"\nADD CONSTRAINT \"Submission_decidedById_fkey\"\nFOREIGN KEY (\"decidedById\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.Submission.Submission_decidedById_fkey",
+		"label": "Add foreign key \"Submission_decidedById_fkey\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"Submission_decidedById_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"Submission_decidedById_fkey",
+					"public",
+					"\"public\".\"Submission\"",
+					"f",
+					"[\"decidedById\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"n",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"Submission_decidedById_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"Submission_decidedById_fkey\" on \"Submission\""
+				},
+				"params": ["Submission_decidedById_fkey", "public", "\"public\".\"Submission\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_decidedById_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"Submission_variantId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"Submission\"\nADD CONSTRAINT \"Submission_variantId_fkey\"\nFOREIGN KEY (\"variantId\")\nREFERENCES \"public\".\"Variant\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.Submission.Submission_variantId_fkey",
+		"label": "Add foreign key \"Submission_variantId_fkey\" on \"Submission\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"Submission_variantId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"Submission_variantId_fkey",
+					"public",
+					"\"public\".\"Submission\"",
+					"f",
+					"[\"variantId\"]",
+					"\"public\".\"Variant\"",
+					"[\"id\"]",
+					"n",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"Submission_variantId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"Submission_variantId_fkey\" on \"Submission\""
+				},
+				"params": ["Submission_variantId_fkey", "public", "\"public\".\"Submission\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "Submission_variantId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "Submission"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"SubmissionCoauthor_submissionId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"SubmissionCoauthor\"\nADD CONSTRAINT \"SubmissionCoauthor_submissionId_fkey\"\nFOREIGN KEY (\"submissionId\")\nREFERENCES \"public\".\"Submission\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.SubmissionCoauthor.SubmissionCoauthor_submissionId_fkey",
+		"label": "Add foreign key \"SubmissionCoauthor_submissionId_fkey\" on \"SubmissionCoauthor\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"SubmissionCoauthor_submissionId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"SubmissionCoauthor_submissionId_fkey",
+					"public",
+					"\"public\".\"SubmissionCoauthor\"",
+					"f",
+					"[\"submissionId\"]",
+					"\"public\".\"Submission\"",
+					"[\"id\"]",
+					"c",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"SubmissionCoauthor_submissionId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"SubmissionCoauthor_submissionId_fkey\" on \"SubmissionCoauthor\""
+				},
+				"params": [
+					"SubmissionCoauthor_submissionId_fkey",
+					"public",
+					"\"public\".\"SubmissionCoauthor\""
+				],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "SubmissionCoauthor_submissionId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "SubmissionCoauthor"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"SubmissionFile_submissionId_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"SubmissionFile\"\nADD CONSTRAINT \"SubmissionFile_submissionId_fkey\"\nFOREIGN KEY (\"submissionId\")\nREFERENCES \"public\".\"Submission\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.SubmissionFile.SubmissionFile_submissionId_fkey",
+		"label": "Add foreign key \"SubmissionFile_submissionId_fkey\" on \"SubmissionFile\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"SubmissionFile_submissionId_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"SubmissionFile_submissionId_fkey",
+					"public",
+					"\"public\".\"SubmissionFile\"",
+					"f",
+					"[\"submissionId\"]",
+					"\"public\".\"Submission\"",
+					"[\"id\"]",
+					"c",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"SubmissionFile_submissionId_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"SubmissionFile_submissionId_fkey\" on \"SubmissionFile\""
+				},
+				"params": ["SubmissionFile_submissionId_fkey", "public", "\"public\".\"SubmissionFile\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "SubmissionFile_submissionId_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "SubmissionFile"
+			},
+			"id": "postgres"
+		}
+	},
+	{
+		"execute": [
+			{
+				"description": "add FK \"SubmissionFile_uploadedById_fkey\"",
+				"sql": "ALTER TABLE \"public\".\"SubmissionFile\"\nADD CONSTRAINT \"SubmissionFile_uploadedById_fkey\"\nFOREIGN KEY (\"uploadedById\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+			}
+		],
+		"id": "foreignKey.SubmissionFile.SubmissionFile_uploadedById_fkey",
+		"label": "Add foreign key \"SubmissionFile_uploadedById_fkey\" on \"SubmissionFile\"",
+		"operationClass": "additive",
+		"postcheck": [
+			{
+				"description": "verify FK \"SubmissionFile_uploadedById_fkey\" exists with the planned columns, referenced table and actions",
+				"params": [
+					"SubmissionFile_uploadedById_fkey",
+					"public",
+					"\"public\".\"SubmissionFile\"",
+					"f",
+					"[\"uploadedById\"]",
+					"\"public\".\"user\"",
+					"[\"id\"]",
+					"r",
+					"c"
+				],
+				"sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\""
+			}
+		],
+		"precheck": [
+			{
+				"description": "ensure FK \"SubmissionFile_uploadedById_fkey\" does not exist",
+				"expectation": {
+					"expects": "absent",
+					"object": "FK \"SubmissionFile_uploadedById_fkey\" on \"SubmissionFile\""
+				},
+				"params": ["SubmissionFile_uploadedById_fkey", "public", "\"public\".\"SubmissionFile\""],
+				"sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\""
+			}
+		],
+		"target": {
+			"details": {
+				"name": "SubmissionFile_uploadedById_fkey",
+				"objectType": "foreignKey",
+				"schema": "public",
+				"table": "SubmissionFile"
+			},
+			"id": "postgres"
+		}
+	}
+]
