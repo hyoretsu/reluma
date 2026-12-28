@@ -1,4 +1,12 @@
 // use prisma-8
+enum ArticleSection {
+    EDITORIAL
+    ARTICLES
+    INTERVIEWS
+    TRANSLATIONS
+    REVIEWS
+}
+
 namespace public {
 model Account {
     id                    String    @id
@@ -142,6 +150,58 @@ model News {
 
     @@index([status, pinned, publishedAt, number], map: "News_public_feed_idx")
     @@index([authorId], map: "News_authorId_idx")
+}
+
+model Issue {
+    id          String             @id @onCreate(uuid(4))
+    number      Int
+    volume      Int
+    issueLabel  String
+    year        Int
+    title       String
+    subtitle    String?
+    description String?
+    coverUrl    String?
+    publishedAt TimestampJsDate(3)?
+    isCurrent   Boolean            @default(false)
+    createdAt   TimestampJsDate(3) @default(now())
+    updatedAt   TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
+
+    articles Article[]
+
+    @@index([number], unique: true, map: "Issue_number_key")
+    @@index([isCurrent], map: "Issue_isCurrent_idx")
+    @@index([isCurrent], unique: true, where: sql`("isCurrent" = true)`, name: "Issue_single_current_key")
+    @@index([publishedAt], map: "Issue_publishedAt_idx")
+    @@check(expression: sql`(number > 0)`, name: "Issue_number_positive_check")
+    @@check(expression: sql`(volume > 0)`, name: "Issue_volume_positive_check")
+    @@check(expression: sql`(year >= 1900)`, name: "Issue_year_min_check")
+}
+
+model Article {
+    id          String             @id @onCreate(uuid(4))
+    issueId     String
+    section     ArticleSection     @default(ARTICLES)
+    position    Int                @default(0)
+    title       String
+    authors     String[]
+    abstract    String?
+    keywords    String[]
+    pages       String?
+    doi         String?
+    pdfUrl      String?
+    fullText    String?
+    views       Int                @default(0)
+    publishedAt TimestampJsDate(3)?
+    createdAt   TimestampJsDate(3) @default(now())
+    updatedAt   TimestampJsDate(3) @onCreate(now()) @onUpdate(now())
+
+    issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([issueId, section, position], map: "Article_issueId_section_position_idx")
+    @@index([doi], unique: true, map: "Article_doi_key")
+    @@check(expression: sql`("position" >= 0)`, name: "Article_position_non_negative_check")
+    @@check(expression: sql`(views >= 0)`, name: "Article_views_non_negative_check")
 }
 
 }

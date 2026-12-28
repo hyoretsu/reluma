@@ -276,10 +276,10 @@ Run via: `bun run --filter backend test:integration`
 
 ### Epic 1 — Database Schema & Contract (`packages/sql`)
 
-- [ ] Add `ArticleSection` enum, `Issue` model, and `Article` model to `packages/sql/src/contract.prisma`.
-- [ ] Run `bun run --filter sql export` to emit Prisma 8 contract and TypeBox schemas.
-- [ ] Generate versioned migration with `bun run --filter sql migrate`, add the partial unique index `Issue_single_current_key`, and verify with `bun run --filter sql migration:check`.
-- [ ] Commit Epic 1 changes (good point to clear conversation).
+- [x] Add `ArticleSection` enum, `Issue` model, and `Article` model to `packages/sql/src/contract.prisma`.
+- [x] Run `bun run --filter sql export` to emit Prisma 8 contract and TypeBox schemas.
+- [x] Generate versioned migration with `bun run --filter sql migrate`, add the partial unique index `Issue_single_current_key`, and verify with `bun run --filter sql migration:check`.
+- [x] Commit Epic 1 changes (good point to clear conversation).
 
 ### Epic 2 — Backend Module & Integration Tests (`backend`)
 
