@@ -1,34 +1,49 @@
-# Plan 0010 — Production Domain, Deploy Overlays & Secrets
+# Plan 0010 — Production Domain, Dynamic Journal Infra Sync & Secrets
 
 ## Context
 
-The production domain for Aufklärung has not been chosen yet. Until it is decided, Kubernetes overlays, runtime frontend configs, CI environment variables, and SOPS-encrypted secrets still contain placeholder `example.com` values or empty secrets.
+The production domain for Aufklärung has not been chosen yet. In addition, the platform hosts multiple journals (`Variant`), each with a `selfHosted` flag:
 
-## Architecture decision: domain in backend vs. deploy config
+- **Self-hosted journals (`selfHosted = true`):** managed by the journal's own infrastructure; we do not generate Kubernetes or OpenTofu configs for them.
+- **Managed journals (`selfHosted = false`):** we manage their deploys, and they all use **prod-only** overlays (no per-journal staging overlays).
 
-- **Per-journal / company custom domains live in the backend (`Variant.siteUrl`)**: already implemented (`backend/src/modules/branding/useCases/GetBranding.ts` resolves branding by matching the request host against `Variant.siteUrl` or `?slug=`). Optionally extend dynamic CORS origin validation to also allow persisted `Variant.siteUrl` origins so adding a new journal domain does not require a redeploy.
-- **Infrastructure / routing domains must live in deploy config**:
-    - Kubernetes Ingress (`infra/kubernetes/overlays/{prod,staging}/kustomization.yaml`) and Cloudflare Tunnel / DNS route traffic _before_ requests reach the backend.
-    - Frontend runtime config (`infra/kubernetes/overlays/{prod,staging}/config.js`) tells the browser which API URL to call.
-    - OpenTofu webhook edge (`infra/cloud/envs/{prod,staging}/main.tf` via `base_domain`) provisions `webhook.<base_domain>` in Cloudflare.
-    - Backend environment (`APP_URL`, `BETTER_AUTH_URL`, `CORS_WHITELIST`) sets canonical auth/email callback URLs.
+Rather than hand-editing Kubernetes overlays and OpenTofu files for every new journal, a sync script reads managed journals (`selfHosted = false` with `siteUrl`) from the backend/database, updates the declarative Kubernetes prod overlays and OpenTofu domain configs, and commits the resulting changes to Git so Argo CD and OpenTofu CI apply them cleanly (GitOps).
 
-## Checklist (pending production domain)
+## Architecture
 
-### Epic 1 — Domain & Kubernetes overlays
+- **Runtime branding & CORS (implemented):**
+    - `backend/src/modules/branding/useCases/GetBranding.ts` resolves journal branding by matching the request `Host` header against `Variant.siteUrl` (or `?slug=`).
+    - `backend/src/shared/infra/elysia/corsOrigins.ts` dynamically allows CORS origins matching any persisted `Variant.siteUrl` (in addition to `CORS_WHITELIST` and `TAURI_ORIGINS`), cached in memory with invalidation on `ManageVariants` mutations.
+- **GitOps infra sync (planned):**
+    - Add `selfHosted Boolean @default(false)` to `Variant` in `packages/sql/src/contract.prisma` (and DTOs/admin UI).
+    - Add a sync script (`scripts/sync-journal-infra.ts`, exposed as `bun run infra:sync-journals`) that queries managed journals (`selfHosted = false`, non-null `siteUrl`) from the backend/DB and deterministically updates:
+        - Kubernetes prod Ingress hosts / overlays (`infra/kubernetes/overlays/prod/`),
+        - OpenTofu domain/DNS/webhook variables (`infra/cloud/envs/prod/`),
+    - Changes are reviewed and committed to Git (locally or via an automated PR workflow), keeping `tofu plan` and Argo CD 100% declarative.
 
-- [ ] Replace `example.com` / `api.example.com` in `infra/kubernetes/overlays/prod/kustomization.yaml` and `infra/kubernetes/overlays/prod/config.js`
-- [ ] Replace `staging.example.com` / `staging-api.example.com` in `infra/kubernetes/overlays/staging/kustomization.yaml` and `infra/kubernetes/overlays/staging/config.js`
-- [ ] Set `VITE_API_URL`, `VITE_APP_URL`, and `BASE_DOMAIN` in `.github/vars/prod.env` and `.github/vars/staging.env`
-- [ ] Configure `Variant.siteUrl` for the `aufklarung` variant in the database
+## Checklist
 
-### Epic 2 — Encrypted secrets (SOPS)
+### Epic 1 — Dynamic CORS from persisted `Variant.siteUrl`
 
-- [ ] Populate `backend/dev.enc.env` and `frontend/dev.enc.env` via `sops` (auth secret, SMTP, storage, etc.)
-- [ ] Populate `infra/kubernetes/overlays/staging/secret.enc.yaml` and `infra/kubernetes/overlays/prod/secret.enc.yaml` via `sops`
-- [ ] Populate `infra/compose/production.enc.env` via `sops` if using production Compose
+- [x] Allow origins matching any persisted `Variant.siteUrl` in backend CORS middleware (`backend/src/shared/infra/elysia/corsOrigins.ts`) with cache invalidation on variant mutations
+- [x] Add integration test (`backend/tests/corsOrigins.integration.test.ts`) covering allow/deny and cache invalidation
 
-### Epic 3 — Optional: dynamic CORS from persisted `Variant.siteUrl`
+### Epic 2 — `selfHosted` flag on `Variant`
 
-- [ ] Allow origins matching any persisted `Variant.siteUrl` in backend CORS middleware (cached with `"variants"` generation invalidation) so new journal custom domains work without redeploying
-- [ ] Add integration test covering CORS allow/deny for custom `Variant.siteUrl` origins
+- [ ] Add `selfHosted Boolean @default(false)` to `Variant` in `packages/sql/src/contract.prisma` and generate migration (`bun -F sql export` + migration)
+- [ ] Expose `selfHosted` in `VariantFields` / `CreateVariantBody` / `UpdateVariantBody` / `VariantReturn` and regenerate frontend SDK
+- [ ] Add integration test verifying `selfHosted` defaults to `false` and can be toggled by admins
+
+### Epic 3 — Dynamic Kubernetes & OpenTofu sync script (prod-only, managed journals)
+
+- [ ] Implement `scripts/sync-journal-infra.ts` (exposed as `infra:sync-journals` in root `package.json`) reading managed (`selfHosted = false`) journals with `siteUrl`
+- [ ] Generate/update prod Kubernetes Ingress hosts (`infra/kubernetes/overlays/prod/kustomization.yaml`) and `config.js` from managed journal domains
+- [ ] Generate/update prod OpenTofu domain config (`infra/cloud/envs/prod/`) for managed journal domains
+- [ ] Ensure deterministic output (no diff when domains have not changed) and add a script integration test under `scripts/tests/`
+- [ ] Document the sync command in `docs/development/cd.md`
+
+### Epic 4 — Initial production domain & encrypted secrets (pending domain choice)
+
+- [ ] Set the initial production domain for Aufklärung (`Variant.siteUrl` + `.github/vars/prod.env` + `.github/vars/staging.env`)
+- [ ] Run `bun run infra:sync-journals` and commit the generated prod overlays
+- [ ] Populate `backend/dev.enc.env`, `frontend/dev.enc.env`, `infra/kubernetes/overlays/{staging,prod}/secret.enc.yaml`, and `infra/compose/production.enc.env` via `sops`
