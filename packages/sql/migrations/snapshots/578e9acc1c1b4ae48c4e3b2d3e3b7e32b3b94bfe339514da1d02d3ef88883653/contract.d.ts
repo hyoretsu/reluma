@@ -13,7 +13,11 @@
 	StorageHashBase,
 	TypeMaps as TypeMapsType,
 } from "@prisma/orm-postgres/contract-types";
+<<<<<<<< HEAD:packages/sql/migrations/snapshots/578e9acc1c1b4ae48c4e3b2d3e3b7e32b3b94bfe339514da1d02d3ef88883653/contract.d.ts
 export type StorageHash = StorageHashBase<"578e9acc1c1b4ae48c4e3b2d3e3b7e32b3b94bfe339514da1d02d3ef88883653">;
+========
+export type StorageHash = StorageHashBase<"72a6b0c0dfbcff3b44cc98529c4c2974ddd54474dc848728df7cab928eaa3c8a">;
+>>>>>>>> 9964a52 (feat(backend): add issues and articles module and integration tests):packages/sql/migrations/snapshots/72a6b0c0dfbcff3b44cc98529c4c2974ddd54474dc848728df7cab928eaa3c8a/contract.d.ts
 export type ExecutionHash =
 	ExecutionHashBase<"10f25a6e7b117bf6f24e5db68ad3cd23068204ab896e3f55c2d1435768d4d47c">;
 export type ProfileHash = ProfileHashBase<"acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310">;
@@ -587,8 +591,15 @@ type ContractBase = Omit<
 									readonly unique: false;
 								},
 								{
+<<<<<<<< HEAD:packages/sql/migrations/snapshots/578e9acc1c1b4ae48c4e3b2d3e3b7e32b3b94bfe339514da1d02d3ef88883653/contract.d.ts
 									readonly name: "News_slug_key";
 									readonly columns: readonly ["slug"];
+========
+									readonly name: "Issue_single_current_key_e19f1f4e";
+									readonly prefix: "Issue_single_current_key";
+									readonly columns: readonly ["isCurrent"];
+									readonly where: '("isCurrent" = true)';
+>>>>>>>> 9964a52 (feat(backend): add issues and articles module and integration tests):packages/sql/migrations/snapshots/72a6b0c0dfbcff3b44cc98529c4c2974ddd54474dc848728df7cab928eaa3c8a/contract.d.ts
 									readonly unique: true;
 								},
 							];

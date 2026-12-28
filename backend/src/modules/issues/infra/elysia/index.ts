@@ -1,0 +1,1 @@
+export { IssueController } from "./IssueController";

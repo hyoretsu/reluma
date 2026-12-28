@@ -283,12 +283,12 @@ Run via: `bun run --filter backend test:integration`
 
 ### Epic 2 — Backend Module & Integration Tests (`backend`)
 
-- [ ] Create `IssueRepository` and `ArticleRepository` and register them in `KernelUnitOfWork` (`backend/src/shared/repositories/index.ts` and `prisma/index.ts`).
-- [ ] Define TypeBox DTOs in `backend/src/modules/issues/dtos/index.ts`.
-- [ ] Implement use cases (`GetPublicIssues`, `ManageIssues`, `ManageArticles`) with transactional single-current invariant and `afterCommit` Redis cache invalidation.
-- [ ] Implement `IssueController` with public read + admin/editor CRUD routes and register it in `backend/src/server.ts`.
-- [ ] Write and run `backend/tests/issues.integration.test.ts` through the disposable test runner.
-- [ ] Commit Epic 2 changes (good point to clear conversation).
+- [x] Create `IssueRepository` and `ArticleRepository` and register them in `KernelUnitOfWork` (`backend/src/shared/repositories/index.ts` and `prisma/index.ts`).
+- [x] Define TypeBox DTOs in `backend/src/modules/issues/dtos/index.ts`.
+- [x] Implement use cases (`GetPublicIssues`, `ManageIssues`, `ManageArticles`) with transactional single-current invariant and `afterCommit` Redis cache invalidation.
+- [x] Implement `IssueController` with public read + admin/editor CRUD routes and register it in `backend/src/server.ts`.
+- [x] Write and run `backend/tests/issues.integration.test.ts` through the disposable test runner.
+- [x] Commit Epic 2 changes (good point to clear conversation).
 
 ### Epic 3 — OpenAPI Export & Frontend SDK (`backend` + `frontend`)
 
