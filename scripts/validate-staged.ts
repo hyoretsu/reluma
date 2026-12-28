@@ -32,7 +32,10 @@ if (
 }
 
 // SOPS secrets: only ciphertext may be committed (see docs/development/secrets.md).
-const secretProblems = staged.filter(Boolean).flatMap(path => {
+const stagedNonDeleted = Bun.spawnSync(["git", "diff", "--cached", "--diff-filter=d", "--name-only"])
+	.stdout.toString()
+	.split("\n");
+const secretProblems = stagedNonDeleted.filter(Boolean).flatMap(path => {
 	if (/(^|\/)\.env(\.[^/]*)?$/.test(path) && !path.endsWith(".example"))
 		return [`${path}: plaintext env file`];
 	if (/\.dec\.[^/]+$/.test(path)) return [`${path}: decrypted secret`];
